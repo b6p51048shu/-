@@ -12,13 +12,24 @@ import { join } from "node:path";
 import regionIndexRaw from "../../public/data/region-index.json";
 import wardSlugIndexRaw from "../../public/data/ward-slug-index.json";
 
-/** 構造化スケジュールデータ（generate_data.py が生成） */
-export type ParsedSchedule =
+/**
+ * 構造化スケジュールデータ（generate_data.py が生成）。
+ * 判定の規則は src/lib/garbageSchedule.ts の isCollectionDay() を参照。
+ * 日付はすべて日本時間の "YYYY-MM-DD"。days は曜日番号（0=日 … 6=土）。
+ *
+ * from（全型共通・任意）: この日より前は収集なしとして扱う（例: 2027-02-01 に始まる分別収集）。
+ * 表示用の文字列（「月（2027年2月1日から）」等）はデータ側の burnable 等に持たせる。
+ */
+export type ParsedSchedule = { from?: string } & (
   | { type: "weekly"; days: number[] }                    // 毎週（火・金 等）
-  | { type: "nth"; days: number[]; weeks: number[] }      // 第N週（第2・4土 等）
-  // 隔週。anchor(ISO日付)があれば真の14日周期、なければ weeks による近似（後方互換）
+  | { type: "nth"; days: number[]; weeks: number[] }      // 第N週（第2・4土 等。weeks は 1〜5）
+  // 隔週。anchor（1回目の収集日）から14日ごと。anchor が無いものは判定しない
+  // （weeks は旧データの名残で、判定には使わない）
   | { type: "biweekly"; days: number[]; weeks?: number[]; anchor?: string }
-  | { type: "unknown"; raw: string };                     // パース失敗
+  | { type: "cycle"; interval: number; anchor: string }   // anchor から interval 日ごと（例: 28日ごと）
+  | { type: "dates"; dates: string[] }                    // 収集日の一覧。一覧にある日だけ
+  | { type: "unknown"; raw: string }                      // パース失敗（判定しない）
+);
 
 export type AreaSchedule = {
   area: string;
@@ -205,5 +216,7 @@ export {
   getTomorrowGarbageKeys,
   getTodayGarbage,
   getTomorrowGarbage,
+  isCollectionDay,
+  getUndeterminedBiweeklyKeys,
 } from "./garbageSchedule";
 export type { GarbageKey } from "./garbageSchedule";

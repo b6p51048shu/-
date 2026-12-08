@@ -12,6 +12,7 @@ import BagsPanel from "@/components/BagsPanel";
 import SourceNote from "@/components/SourceNote";
 import TodayTomorrow from "@/components/TodayTomorrow";
 import { breadcrumbJsonLd, nearbyAreas } from "@/lib/jsonld";
+import { formatISODate, garbageLabel, getUndeterminedBiweeklyKeys, jstToday } from "@/lib/garbageSchedule";
 import { notFound } from "next/navigation";
 import type { PrefSlug } from "@/lib/prefs";
 
@@ -107,6 +108,10 @@ export function createAreaPage(pref: PrefSlug) {
       (k) => (schedule[`${k}_parsed` as keyof AreaSchedule] as { type?: string } | undefined)?.type === "unknown"
     );
 
+    // 起点日(anchor)の無い隔週の品目。収集する週が分からないので今日/明日・カレンダー・ics には出さず、
+    // 公式の収集カレンダーで確かめるよう案内の1行を出す（unknown と同じく公式URLへのリンクつき）
+    const undeterminedBiweeklyLabels = getUndeterminedBiweeklyKeys(schedule).map((k) => garbageLabel(schedule, k));
+
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -176,6 +181,19 @@ export function createAreaPage(pref: PrefSlug) {
           <>
           <TodayTomorrow schedule={schedule} />
 
+          {/* 隔週（起点日なし）の案内 */}
+          {undeterminedBiweeklyLabels.length > 0 && (
+            <div className="unknown-notice">
+              <span>📋 </span>
+              <span>{undeterminedBiweeklyLabels.join("・")}は隔週のため、収集する週は公式の収集カレンダーで確認してください。</span>
+              {wardInfo?.info_url && (
+                <a href={wardInfo.info_url} target="_blank" rel="noopener noreferrer" className="unknown-notice-link">
+                  {wardName}公式サイトで確認 →
+                </a>
+              )}
+            </div>
+          )}
+
           {/* 収集日要問い合わせ通知 */}
           {hasUnknown && wardInfo?.info_url && (
             <div className="unknown-notice">
@@ -188,7 +206,7 @@ export function createAreaPage(pref: PrefSlug) {
           )}
 
           {/* カレンダービュー */}
-          <GarbageCalendar wardName={wardName} areaName={areaName} schedule={schedule} />
+          <GarbageCalendar wardName={wardName} areaName={areaName} schedule={schedule} builtOn={formatISODate(jstToday())} />
 
           {/* カレンダー同期 */}
           <IcsButton wardName={wardName} areaName={areaName} schedule={schedule} />

@@ -1,9 +1,16 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useSyncExternalStore } from "react";
 import type { AreaSchedule, ParsedSchedule } from "@/lib/data";
+import { formatISODate, isCollectionDay, jstToday, parseISODate } from "@/lib/garbageSchedule";
 
-type Props = { wardName: string; areaName: string; schedule: AreaSchedule };
+type Props = {
+  wardName: string;
+  areaName: string;
+  schedule: AreaSchedule;
+  /** ビルド時（静的HTMLを作った日）の日本時間の日付 "YYYY-MM-DD"。初回の描画をサーバーとそろえるために使う */
+  builtOn?: string;
+};
 
 type GarbageEvent = { label: string; color: string; bg: string };
 
@@ -35,48 +42,39 @@ function splitBadgeLabel(label: string): string[] {
   return stripped.split("・").filter(Boolean);
 }
 
-/** 構造化スケジュールデータから「その月の収集日リスト」を返す */
+/**
+ * 構造化スケジュールデータから「その月の収集日リスト」を返す。
+ * 判定は garbageSchedule.ts の isCollectionDay()（今日/明日・ics と同じ規則）。
+ * 起点日の無い隔週・unknown は判定しないので何も出ない（以前は隔週を「第1・3週」とみなしていた＝推測なのでやめた）。
+ */
 function getCollectionDates(parsed: ParsedSchedule | undefined, year: number, month: number): number[] {
-  if (!parsed || parsed.type === "unknown") return [];
-  const daysInMonth = new Date(year, month, 0).getDate();
+  if (!parsed) return [];
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const dates: number[] = [];
-
-  if (parsed.type === "weekly") {
-    // 毎週: 該当曜日を全て追加
-    const daySet = new Set(parsed.days);
-    for (let d = 1; d <= daysInMonth; d++) {
-      if (daySet.has(new Date(year, month - 1, d).getDay())) dates.push(d);
-    }
-  } else if (parsed.type === "biweekly" && parsed.anchor) {
-    // 真の隔週: 基準日(anchor)からの14日周期で該当曜日を追加
-    const daySet = new Set(parsed.days);
-    const anchor = new Date(`${parsed.anchor}T00:00:00`);
-    for (let d = 1; d <= daysInMonth; d++) {
-      const cur = new Date(year, month - 1, d);
-      if (!daySet.has(cur.getDay())) continue;
-      const diffDays = Math.round((cur.getTime() - anchor.getTime()) / 86400000);
-      if (((diffDays % 14) + 14) % 14 === 0) dates.push(d);
-    }
-  } else if (parsed.type === "nth" || parsed.type === "biweekly") {
-    // 第N週: 曜日ごとにN回目のみ追加
-    const daySet = new Set(parsed.days);
-    const weekSet = new Set(parsed.weeks);
-    const countPerDay: Record<number, number> = {};
-    for (let d = 1; d <= daysInMonth; d++) {
-      const dow = new Date(year, month - 1, d).getDay();
-      if (!daySet.has(dow)) continue;
-      countPerDay[dow] = (countPerDay[dow] ?? 0) + 1;
-      if (weekSet.has(countPerDay[dow])) dates.push(d);
-    }
+  for (let d = 1; d <= daysInMonth; d++) {
+    if (isCollectionDay(parsed, { y: year, m: month, d })) dates.push(d);
   }
-
-  return dates.sort((a, b) => a - b);
+  return dates;
 }
 
-export default function GarbageCalendar({ wardName, areaName, schedule }: Props) {
-  const today = new Date();
-  const [year, setYear] = useState(today.getFullYear());
-  const [month, setMonth] = useState(today.getMonth() + 1);
+/** 日付は外から通知されないので購読は空（useSyncExternalStore 用） */
+const subscribeNothing = () => () => {};
+
+export default function GarbageCalendar({ wardName, areaName, schedule, builtOn }: Props) {
+  // 「今日」は日本時間（今日/明日の枠と同じ基準）。
+  // 静的HTMLはビルド日の月で描かれているので、ハイドレーション中はビルド日（builtOn）を使ってサーバーとそろえ、
+  // その後はブラウザの日本時間の今日に切り替わる（以前はビルド日の「今日」の印が残ることがあった）。
+  const todayISO = useSyncExternalStore(
+    subscribeNothing,
+    () => formatISODate(jstToday()),
+    () => builtOn ?? formatISODate(jstToday()),
+  );
+  const today = parseISODate(todayISO) ?? jstToday();
+  // 表示中の月は「今日の月から何か月ずらしたか」で持つ
+  const [monthOffset, setMonthOffset] = useState(0);
+  const shifted = today.m - 1 + monthOffset;
+  const year = today.y + Math.floor(shifted / 12);
+  const month = (((shifted % 12) + 12) % 12) + 1;
 
   const calendarData = useMemo(() => {
     const map: Record<number, GarbageEvent[]> = {};
@@ -97,17 +95,11 @@ export default function GarbageCalendar({ wardName, areaName, schedule }: Props)
   // カレンダーは月曜始まり: 月=0, 火=1, ..., 日=6
   const startOffset = (firstDow + 6) % 7;
 
-  const prevMonth = () => {
-    if (month === 1) { setYear(y => y - 1); setMonth(12); }
-    else setMonth(m => m - 1);
-  };
-  const nextMonth = () => {
-    if (month === 12) { setYear(y => y + 1); setMonth(1); }
-    else setMonth(m => m + 1);
-  };
+  const prevMonth = () => setMonthOffset((o) => o - 1);
+  const nextMonth = () => setMonthOffset((o) => o + 1);
 
   const isToday = (d: number) =>
-    d === today.getDate() && month === today.getMonth() + 1 && year === today.getFullYear();
+    d === today.d && month === today.m && year === today.y;
 
   const cells: (number | null)[] = [
     ...Array(startOffset).fill(null),
