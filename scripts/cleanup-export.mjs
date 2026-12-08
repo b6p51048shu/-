@@ -116,3 +116,56 @@ walk(OUT_DIR);
 console.log(
   `[cleanup-export] 未使用のRSCプリフェッチペイロードを削除しました: ファイル${deletedFiles}件・ディレクトリ${deletedDirs}件`
 );
+
+// 残ったファイルの内訳を数えてログに出す（2026-12-09 追加）。
+// Cloudflare Workers の静的アセットは1バージョン20,000ファイルまで。手元(Windows)と Cloudflare(Linux)で
+// 残るファイルの数が違うことがあるため、実際のビルド環境で数えて、上限に近づいたらビルドを失敗させる
+// （失敗すればデプロイされず、本番は前の版のまま残る）。
+const ASSET_LIMIT = 20000;
+const ASSET_STOP_AT = 19000;
+const byExt = new Map();
+const byBase = new Map();
+const samples = new Map();
+let total = 0;
+function count(dir, rel) {
+  let entries;
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    const full = join(dir, entry.name);
+    const r = rel ? `${rel}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      count(full, r);
+      continue;
+    }
+    total++;
+    const dot = entry.name.lastIndexOf(".");
+    const ext = dot >= 0 ? entry.name.slice(dot) : "(拡張子なし)";
+    byExt.set(ext, (byExt.get(ext) ?? 0) + 1);
+    const base = entry.name === "index.html" ? "index.html" : ext === ".html" ? "*.html（index以外）" : ext;
+    byBase.set(base, (byBase.get(base) ?? 0) + 1);
+    if (!samples.has(base)) samples.set(base, []);
+    if (samples.get(base).length < 3) samples.get(base).push(r);
+  }
+}
+count(OUT_DIR, "");
+const fmt = (m) =>
+  [...m.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `${k}=${v}`)
+    .join(", ");
+console.log(`[cleanup-export] 残りのファイル数: ${total}（上限 ${ASSET_LIMIT}）`);
+console.log(`[cleanup-export] 拡張子ごと: ${fmt(byExt)}`);
+for (const [k, v] of [...samples.entries()].sort((a, b) => (byBase.get(b[0]) ?? 0) - (byBase.get(a[0]) ?? 0)).slice(0, 8)) {
+  console.log(`[cleanup-export] 例 ${k}（${byBase.get(k)}件）: ${v.join(" | ")}`);
+}
+if (total > ASSET_STOP_AT) {
+  console.error(
+    `[cleanup-export] ファイル数が ${ASSET_STOP_AT} を超えました（${total}）。上限 ${ASSET_LIMIT} を超えるとデプロイできないため、ここでビルドを止めます。`
+  );
+  process.exit(1);
+}
+
