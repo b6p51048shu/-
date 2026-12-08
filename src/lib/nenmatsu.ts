@@ -32,6 +32,8 @@ export type NenmatsuWard = {
 export type NenmatsuData = {
   season: string;
   checked: string;
+  /** この日（日本時間）を過ぎてからのビルドでは、区市ページの年末年始の回答を元の文に戻す */
+  faq_until?: string;
   wards: Record<string, NenmatsuWard>;
 };
 
@@ -106,9 +108,17 @@ export function scheduleParts(w: NenmatsuWard): { head: string[]; lines: string[
   return { head, lines: [...w.lines], tail };
 }
 
+/** ビルドした日（日本時間）の YYYY-MM-DD */
+function todayJst(): string {
+  return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 /** 区市ページの「よくある質問」をデータで差し替えてよいか（公式に日付・休みの記載がある自治体だけ） */
 export function isFaqEligible(w: NenmatsuWard | null): w is NenmatsuWard {
   if (!w || w.status !== "published") return false;
+  // 季節が終わったら元の文に戻す（静的サイトなので、切り替わるのは faq_until を過ぎた後の最初のビルド）
+  const until = getNenmatsuData().faq_until;
+  if (until && todayJst() > until) return false;
   return Boolean(w.pause || w.last_day || w.restart || w.lines.length > 0);
 }
 
