@@ -1033,6 +1033,31 @@ a:hover { text-decoration: underline; }
 .price-table td.price { color: var(--orange); font-weight: 700; white-space: nowrap; }
 .price-table tbody tr:last-child td { border-bottom: none; }
 
+/* ── 年末年始のごみ収集一覧（/guide/nenmatsu-nenshi-gomi/）。スマホ幅では1行をカード状に縦積みして横はみ出しを防ぐ ── */
+.nenmatsu-table td { vertical-align: top; overflow-wrap: anywhere; }
+.nenmatsu-table .nenmatsu-name { font-weight: 600; min-width: 7em; }
+.article .nenmatsu-table ul.nenmatsu-lines { margin: .3rem 0 .3rem 1.1rem; }
+.nenmatsu-lines li { margin-bottom: .15rem; }
+.nenmatsu-tail { margin-top: .3rem; color: var(--gray-600); font-size: .85rem; }
+.nenmatsu-checked { margin-top: .2rem; color: var(--gray-400); font-size: .8rem; }
+.nenmatsu-wardlinks { display: flex; flex-wrap: wrap; gap: .15rem .6rem; margin-top: .35rem; font-weight: 400; font-size: .82rem; }
+@media (max-width: 600px) {
+  .nenmatsu-table thead { display: none; }
+  .nenmatsu-table, .nenmatsu-table tbody, .nenmatsu-table tr, .nenmatsu-table td { display: block; width: 100%; }
+  .nenmatsu-table tr { border-bottom: 2px solid var(--gray-200); }
+  .nenmatsu-table tbody tr:last-child { border-bottom: none; }
+  .nenmatsu-table td { padding: .45rem .75rem; border-bottom: none; }
+  .nenmatsu-table td[data-label]:not(.nenmatsu-name)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--gray-400);
+    margin-bottom: .1rem;
+  }
+  .nenmatsu-table .nenmatsu-name { padding-top: .75rem; background: #f8fafc; }
+}
+
 /* ── 出典・データ確認時期（E-E-A-T表示） ── */
 .source-note {
   font-size: .78rem;

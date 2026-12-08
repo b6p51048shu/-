@@ -118,6 +118,12 @@ export function prefOfWardSlug(wardSlug: string): string | null {
   return wardSlugIndex[wardSlug]?.pref ?? null;
 }
 
+/** 区市名 → { slug, 県スラッグ }（存在しない名前は null） */
+export function wardEntryByName(wardName: string): { slug: string; pref: string } | null {
+  const slug = Object.keys(wardSlugIndex).find((s) => wardSlugIndex[s].name === wardName);
+  return slug ? { slug, pref: wardSlugIndex[slug].pref } : null;
+}
+
 export type AllWardData = Record<string, WardInfo>;
 
 // ─────────────────────────────────────────────

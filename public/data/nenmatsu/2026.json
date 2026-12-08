@@ -1,0 +1,1770 @@
+{
+ "season": "2026-2027",
+ "checked": "2026-12-08",
+ "wards": {
+  "Chiyoda": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.chiyoda.lg.jp/koho/kurashi/gomi/index.html",
+   "source_title": "千代田区 ごみ・リサイクル（年末年始の令和8年度ページ見当たらず）",
+   "checked": "2026-12-08"
+  },
+  "Chuo": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": "粗大ごみの受付は12/28(月)まで、1/4(月)から。",
+   "note": "12/27(日)・12/31(木)と、1/1(金)〜1/3(日)・1/10(日)は全域で収集がありません。",
+   "quote": "注記：全域で27日(日曜日)、31日（木曜日）の収集はありません。… 注記：全域で1日（金曜日）から3日（日曜日）、10日（日曜日）の収集はありません。",
+   "source": "https://www.city.chuo.lg.jp/a0039/kurashi/gomi/bunbetsu/chusei_20091203141518885.html",
+   "source_title": "年末年始のごみと資源の収集（中央区）",
+   "checked": "2026-12-08"
+  },
+  "Minato": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "燃やすごみ（月・木の地区）: 12/28(月)まで、1/4(月)から",
+    "燃やすごみ（火・金の地区）: 12/29(火)まで、1/5(火)から",
+    "燃やすごみ（水・土の地区）: 12/30(水)まで、1/6(水)から"
+   ],
+   "oversized": "粗大ごみの受付は12/28(月)まで、1/4(月)から。",
+   "note": null,
+   "quote": "資源回収・ごみ収集業務の休止期間 12月31日（木曜）から令和9年1月3日（日曜）",
+   "source": "https://www.city.minato.tokyo.jp/kouhou/kuse/koho/minato2026/202612/20261201top/11.html",
+   "source_title": "広報みなと2026年12月1日号 年末年始資源回収・ごみ収集のお知らせ",
+   "checked": "2026-12-08"
+  },
+  "Shinjuku": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "令和8年12月31日（木曜日）から令和9年1月3日（日曜日）まで、資源・ごみの収集をお休みします。",
+   "source": "https://www.city.shinjuku.lg.jp/seikatsu/seiso01_001002_00005.html",
+   "source_title": "年末年始の資源・ごみ収集（新宿区）",
+   "checked": "2026-12-08"
+  },
+  "Bunkyo": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": "粗大ごみの受付は12/28(月)まで、1/4(月)から。",
+   "note": null,
+   "quote": "ごみ収集は、 １２月３１日（木）から１月３日（日）までお休みです。",
+   "source": "https://www.city.bunkyo.lg.jp/documents/11995/nenmatsunenshi.pdf",
+   "source_title": "年末年始ごみ収集のお知らせ 2026年度（文京区チラシ）",
+   "checked": "2026-12-08"
+  },
+  "Taito": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": "2027-01-04",
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "年始は1月4日（月曜日）から収集を行います。",
+   "source": "https://www.city.taito.lg.jp/kurashi/gomi/wakekata/nenmatsunenshi/index.html",
+   "source_title": "令和8年度年末年始のごみの収集について（台東区）",
+   "checked": "2026-12-08"
+  },
+  "Sumida": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": "粗大ごみ収集は令和8年12月29日から令和9年1月3日まで休み。",
+   "note": null,
+   "quote": "年末年始（令和8年末～令和9年始）は、資源やごみの排出量が増えるため、収集時間帯が通常と異なってきます。",
+   "source": "https://www.city.sumida.lg.jp/kurashi/gomi_recycle/oshirase/nennmatsunannshi.html",
+   "source_title": "年末年始（令和8年末～令和9年始）の資源・ごみ収集日をお知らせします（墨田区）",
+   "checked": "2026-12-08"
+  },
+  "Koto": {
+   "status": "published",
+   "pause": null,
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "年末は12月30日（水曜日）まで、年始は1月4日（月曜日）から通常通り回収・収集を行います。",
+   "source": "https://www.city.koto.lg.jp/388010/kurashi/gomi/kaishu/nenmatunenshi2019.html",
+   "source_title": "年末年始資源回収・ごみ収集のお知らせ（江東区）",
+   "checked": "2026-12-08"
+  },
+  "Shinagawa": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.shinagawa.tokyo.jp/kurashi/gomi/1009407/1003963/1003918.html",
+   "source_title": "令和7年度 年末年始の資源・ごみ収集（品川区）",
+   "checked": "2026-12-08"
+  },
+  "Meguro": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": "粗大ごみ電話受付は12/29〜1/3休止。",
+   "note": null,
+   "quote": "令和8年12月31日（木曜日）から令和9年1月3日（日曜日）までの期間は、全ての資源回収・ごみ収集をお休みします。",
+   "source": "https://www.city.meguro.tokyo.jp/seisou/kurashi/gomi/nenmatsu_nenshi.html",
+   "source_title": "年末年始の資源回収・ごみ収集についてお知らせします（目黒区）",
+   "checked": "2026-12-08"
+  },
+  "Ota": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": "粗大ごみ電話受付は12/29〜1/3休止、インターネットは可。",
+   "note": null,
+   "quote": "12月31日（木曜日）から1月3日（日曜日）まで、すべての収集を休みます。",
+   "source": "https://www.city.ota.tokyo.jp/oshirase/mokutekibetsu/gomi/nennmatunennsi.html",
+   "source_title": "年末年始の資源とごみ収集のお知らせ（大田区）",
+   "checked": "2026-12-08"
+  },
+  "Setagaya": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": "2027-01-04",
+   "area_dependent": true,
+   "lines": [
+    "可燃ごみ: 12/30(水)まで、1/4(月)から",
+    "資源: 12/30(水)まで、1/4(月)から",
+    "不燃ごみ・ペットボトル: 12/28(月)まで、1/4(月)から"
+   ],
+   "oversized": null,
+   "note": null,
+   "quote": "年末は、可燃ごみは12月30日水曜日まで、不燃ごみとペットボトルは12月28日月曜日まで、資源の回収は12月30日水曜日まで実施します。年始は、可燃ごみ、不燃ごみ、ペットボトル、資源は全て1月4日月曜日から実施します。",
+   "source": "https://www.city.setagaya.lg.jp/02241/19976.html",
+   "source_title": "令和8年度（2026年度）年末年始の資源とごみの収集などのおしらせ（世田谷区）",
+   "checked": "2026-12-08"
+  },
+  "Shibuya": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": "2027-01-04",
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "12月31日（木曜日）～1月3日（日曜日）は休止し、1月4日（月曜日）から通常どおり回収・収集します",
+   "source": "https://www.city.shibuya.tokyo.jp/contents/koho-news/1623/20261115_special_mini.html",
+   "source_title": "年末年始の資源回収とごみ収集（しぶや区ニュース令和8年11月15日号）",
+   "checked": "2026-12-08"
+  },
+  "Nakano": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "2026年12月31日（木曜日）から2027年1月3日（日曜日）までお休みです。",
+   "source": "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/syusyuyobi/nenmatsu2026.html",
+   "source_title": "年末年始のごみ収集・資源回収のお知らせ（2026年度）（中野区）",
+   "checked": "2026-12-08"
+  },
+  "Suginami": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "燃やすごみ（月・木の地区）: 12/28(月)まで、1/4(月)から",
+    "燃やすごみ（火・金の地区）: 12/29(火)まで、1/5(火)から",
+    "燃やすごみ（水・土の地区）: 12/30(水)まで、1/6(水)から"
+   ],
+   "oversized": "粗大ごみ電話受付は12/29〜1/3休止、インターネット・チャットボットは受付。",
+   "note": null,
+   "quote": "【１２月３１日(木)～１月３日(日)は、お休みいたします。】",
+   "source": "https://www.city.suginami.tokyo.jp/documents/30417/1125.pdf",
+   "source_title": "令和8年度 年末年始ごみ収集のお知らせ（杉並区）",
+   "checked": "2026-12-08"
+  },
+  "Toshima": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "資源回収・ごみ収集は令和8年12月31日（木曜日）から令和9年1月3日（日曜日）までお休みします。",
+   "source": "https://www.city.toshima.lg.jp/150/kurashi/gomi/shigen/2609221700.html",
+   "source_title": "年末年始の資源回収・ごみ収集について（豊島区）",
+   "checked": "2026-12-08"
+  },
+  "Kita": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": "今季の地区別の日程ページは12/8時点で未掲載です。",
+   "quote": "ごみ・資源の収集は、月曜日から土曜日までです。祝祭日も収集しています。日曜日と年末年始(12月31日から1月3日)は収集していません。",
+   "source": "https://www.city.kita.tokyo.jp/kitakuseiso/kurashi/gomi/bunbetsu/shushu.html",
+   "source_title": "資源とごみの収集日（北区）",
+   "checked": "2026-12-08"
+  },
+  "Arakawa": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.arakawa.tokyo.jp/recycle/shuushuubi/nenmatsunenshi_chiikibetsu/index.html",
+   "source_title": "年末年始 地域別資源回収日（荒川区）",
+   "checked": "2026-12-08"
+  },
+  "Itabashi": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": "粗大ごみ収集・区指定場所への持ち込みは12/30午前まで、1/4再開。電話受付は12/29〜1/3休止。",
+   "note": "12/31(木)は一部の地域で可燃ごみだけ収集します。",
+   "quote": "12月31日（木曜日）に一部の地域で可燃ごみの収集を行います。1月1日（金曜日）から1月3日（日曜日）の収集はお休みします。",
+   "source": "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/035/547/01.pdf",
+   "source_title": "令和8年度 年末年始の資源・ごみの収集日（板橋区）",
+   "checked": "2026-12-08"
+  },
+  "Nerima": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": "粗大ごみ受付センター電話受付は12/29〜1/2休止。",
+   "note": null,
+   "quote": "年末年始は資源回収・ごみ収集をお休みします 資源・ごみの年末および年始の収集日は、以下の「年末年始の資源回収・ごみ収集日一覧」のとおりです。",
+   "source": "https://www.city.nerima.tokyo.jp/kurashi/gomi/oshirase/nennmatunensi.html",
+   "source_title": "年末年始は資源回収・ごみ収集をお休みします（練馬区）",
+   "checked": "2026-12-08"
+  },
+  "Adachi": {
+   "status": "published",
+   "pause": null,
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "12月30日（水曜）まで曜日どおり収集 令和9年1月4日（月曜）から曜日どおり収集",
+   "source": "https://www.city.adachi.tokyo.jp/seso/nennmatunennsi.html",
+   "source_title": "【令和８年度年末年始】ごみの収集・資源回収日程について（足立区）",
+   "checked": "2026-12-08"
+  },
+  "Katsushika": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.katsushika.lg.jp/kurashi/1000048/1017199/1020038.html",
+   "source_title": "2026年度版「資源とごみの収集カレンダー」（葛飾区）",
+   "checked": "2026-12-08"
+  },
+  "Edogawa": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": "2027-01-04",
+   "area_dependent": true,
+   "lines": [
+    "燃やすごみ（月・木の地区）: 12/28(月)まで、1/4(月)から",
+    "燃やすごみ（火・金の地区）: 12/29(火)まで、1/5(火)から",
+    "燃やすごみ（水・土の地区）: 12/30(水)まで、1/6(水)から"
+   ],
+   "oversized": "粗大ごみ受付センター電話受付は12/29〜1/3休止、インターネット受付は継続。",
+   "note": null,
+   "quote": "ごみ収集、資源回収は令和8年12月31日(木曜日)から令和9年1月3日(日曜日)までお休みします。",
+   "source": "https://www.city.edogawa.tokyo.jp/documents/12103/ne.pdf",
+   "source_title": "令和8年度 年末・年始 ごみ収集・資源回収のお知らせ（江戸川区）",
+   "checked": "2026-12-08"
+  },
+  "Tachikawa": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.tachikawa.lg.jp/_res/projects/default_project/_page_/001/027/203/8calendar-1tiku.pdf",
+   "source_title": "立川市 令和8年（2026年）版 一般家庭用 収集カレンダー（1地区）12月",
+   "checked": "2026-12-08"
+  },
+  "Machida": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.machida.tokyo.jp/kurashi/kankyo/gomi/gominowakekata/gomi-dashikata/syuusyuu/syusyu04.files/2026ippan04v2.pdf",
+   "source_title": "町田市 資源とごみの収集カレンダー（2026年10月〜2027年9月）4番地区",
+   "checked": "2026-12-08"
+  },
+  "Hachioji": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "可燃ごみ（月・木曜日の地区）: 12/28(月)まで、1/4(月)から",
+    "可燃ごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から"
+   ],
+   "oversized": "粗大ごみの収集とクリーンセンターへの持ち込みは12/30(水)まで、1/4(月)から。",
+   "note": null,
+   "quote": "可燃ごみ 月・木曜日の収集地区 28日(月)まで 4日(月)から／火・金曜日の収集地区 29日(火)まで 5日(火)から",
+   "source": "https://www.city.hachioji.tokyo.jp/kurashi/gomi/001/001/p002583_d/fil/R8nennmatsu_tyoukai.pdf",
+   "source_title": "令和8年12月・令和9年1月 年末年始のごみ・資源物・し尿の収集等について（八王子市）",
+   "checked": "2026-12-08"
+  },
+  "Musashino": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.musashino.lg.jp/gomi_kankyo/gomi/gomi_shushubi/index.html",
+   "source_title": "ごみの収集日｜武蔵野市",
+   "checked": "2026-12-08"
+  },
+  "Mitaka": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": "2027-01-04",
+   "area_dependent": true,
+   "lines": [
+    "燃やせるごみ: 12/29(火)まで、1/4(月)から",
+    "そのほかの品目: 12/28(月)まで、1/4(月)から"
+   ],
+   "oversized": null,
+   "note": null,
+   "quote": "燃やせるごみ 年末は、令和8年12月29日（火曜日）まで／年始は、令和9年1月4日（月曜日）から。その他 年末は、令和8年12月28日（月曜日）まで",
+   "source": "https://www.city.mitaka.lg.jp/c_service/121/121937.html",
+   "source_title": "三鷹市 令和8・9年 年末年始のごみの収集日程",
+   "checked": "2026-12-08"
+  },
+  "Fuchu": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.fuchu.tokyo.jp/kurashi/gomirisaikuru/bunbetu_calendar/gomicalendar/gomicalender.html",
+   "source_title": "令和8年度ごみ・資源物の出し方カレンダー（府中市）",
+   "checked": "2026-12-08"
+  },
+  "Chofu": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.chofu.lg.jp/070030/p041249.html",
+   "source_title": "令和8年度版調布市ごみリサイクルカレンダー",
+   "checked": "2026-12-08"
+  },
+  "Koganei": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "燃やすごみ: 最終は12/28(月)または12/29(火)、初回は1/4(月)または1/5(火)（地区別）"
+   ],
+   "oversized": null,
+   "note": null,
+   "quote": "年末年始のごみ・資源物などの収集日を掲載いたしましたので、お住まいの地区の日程をご確認ください。",
+   "source": "https://www.city.koganei.lg.jp/kurashi/446/gomiosirase/nennmatunennsisyuusy.html",
+   "source_title": "年末年始のごみ・資源物収集日などをご確認ください（小金井市、2026年12月2日更新）",
+   "checked": "2026-12-08"
+  },
+  "Higashimurayama": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.higashimurayama.tokyo.jp/kurashi/gomi/syuusyuu/index.html",
+   "source_title": "ごみ収集｜東村山市",
+   "checked": "2026-12-08"
+  },
+  "Higashikurume": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-29",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "今年の年末から来年の年始にかけて（12月29日～1月3日）の6日間は、すべてのごみ・資源物の収集をお休みします。",
+   "source": "https://www.city.higashikurume.lg.jp/kurashi/kankyo/shigen/1027425.html",
+   "source_title": "指定収集袋（燃やせるごみ用・容器包装プラスチック用）を無償配布します。｜東久留米市",
+   "checked": "2026-12-08"
+  },
+  "Inagi": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": "粗大ごみ電話受付 最終12/28 17時、開始1/4 8時30分。インターネット受付は年末年始も可。拠点回収は12/25まで・1/4 13時から。し尿受付12/28 11時まで・1/4 8時30分から。",
+   "note": null,
+   "quote": "年末・年始の収集日は、普段と異なる場合がありますので、ごみ・リサイクルカレンダーで収集日をご確認の上、ごみと資源物を分別し、計画的にごみ出ししましょう。",
+   "source": "https://www.city.inagi.tokyo.jp/kurashi/gomi/1013491/1010725.html",
+   "source_title": "ご確認ください　年末年始の市のごみ・資源物回収日程（稲城市、令和8年12月8日更新）",
+   "checked": "2026-12-08"
+  },
+  "Akiruno": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "可燃ごみ: 最終は A・B・E・F地区が12/28(月)、C・D地区が12/29(火)。初回は A・B・E・F地区が1/4(月)、C・D地区が1/5(火)"
+   ],
+   "oversized": null,
+   "note": null,
+   "quote": "資源・ごみの年末年始の収集日は、以下のとおりです。表1　12月の各地区の種類別の最終収集日",
+   "source": "https://www.city.akiruno.tokyo.jp/0000019755.html",
+   "source_title": "年末年始の資源・ごみの収集についてのお知らせ（あきる野市、2026-11-30掲載）",
+   "checked": "2026-12-08"
+  },
+  "Nishitokyo": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.nishitokyo.lg.jp/kurasi/gomi_recycle/gomi-calebder/202610-pdf.html",
+   "source_title": "ごみ・資源物収集カレンダー（令和8年10月〜令和9年9月）西東京市",
+   "checked": "2026-12-08"
+  },
+  "Ome": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.ome.tokyo.jp/soshiki/23/1182.html",
+   "source_title": "資源物・ごみ収集カレンダー（青梅市）",
+   "checked": "2026-12-08"
+  },
+  "Akishima": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.akishima.lg.jp/kurashi/gomi/1001527/1001528.html",
+   "source_title": "令和8年4月から令和9年3月までの資源・ごみの収集カレンダー（昭島市）",
+   "checked": "2026-12-08"
+  },
+  "Kodaira": {
+   "status": "published",
+   "pause": null,
+   "last_day": "2026-12-29",
+   "restart": "2027-01-04",
+   "area_dependent": true,
+   "lines": [],
+   "oversized": "年内に収集する粗大ごみの申込みは12/18（金）18時まで。粗大ごみ受付センターは12/29〜1/3休み。",
+   "note": null,
+   "quote": "資源とごみの収集は、年末は12月29日（火曜）まで、年始は1月4日（月曜）から行います。",
+   "source": "https://www.city.kodaira.tokyo.jp/kurashi/124/124690.html",
+   "source_title": "資源とごみの収集　年末は12月29日（火曜）まで、年始は1月4日（月曜）から（小平市、2026年11月18日更新）",
+   "checked": "2026-12-08"
+  },
+  "Hino": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.hino.lg.jp/kurashi/gomi/kihon/1002863.html",
+   "source_title": "ごみ収集予定表（ごみ・資源分別カレンダー）日野市",
+   "checked": "2026-12-08"
+  },
+  "Kokubunji": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.kokubunji.tokyo.jp/kurashi/gomi/1029919.html",
+   "source_title": "ごみ・リサイクルカレンダー（国分寺市）",
+   "checked": "2026-12-08"
+  },
+  "Kunitachi": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": "12/31の扱いと、年内の最終日・年始の開始日は、地区のカレンダーで確認してください。",
+   "quote": "1月1日〜3日はごみ収集はありません。",
+   "source": "https://www.city.kunitachi.tokyo.jp/material/files/group/48/R8_07.pdf",
+   "source_title": "くにたちごみの分け方・出し方カレンダー（令和8年度）A地区",
+   "checked": "2026-12-08"
+  },
+  "Fussa": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.fussa.tokyo.jp/life/recycle/calendar/1014534.html",
+   "source_title": "ごみ・リサイクルカレンダー（福生市、令和8年4月〜令和9年3月）",
+   "checked": "2026-12-08"
+  },
+  "Komae": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.komae.tokyo.jp/index.cfm/41,78217,323,2021,html",
+   "source_title": "家庭ごみの出し方（狛江市）",
+   "checked": "2026-12-08"
+  },
+  "Higashiyamato": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.higashiyamato.lg.jp/kurashi/gomirecycle/1001937.html",
+   "source_title": "「ごみ分別ガイド」と「ごみ排出カレンダー」（東大和市）",
+   "checked": "2026-12-08"
+  },
+  "Kiyose": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.kiyose.lg.jp/kurashi/gomi/gomi/1013539.html",
+   "source_title": "令和8年度ごみ・資源物収集カレンダー（清瀬市）",
+   "checked": "2026-12-08"
+  },
+  "Musashimurayama": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": "電話での粗大ごみ申込みは年末は12/28 17:15まで、年始は1/4 8:30から。電子申請は随時。",
+   "note": null,
+   "quote": "年末年始のごみ収集については、別表の「年末年始のごみ等収集予定表」をご確認ください。収集が休みの間は、ご家庭内でごみを保管していただきますようお願いいたします。",
+   "source": "https://www.city.musashimurayama.lg.jp/kurashi/gomi/1011987/gomioshirase/1000474.html",
+   "source_title": "年末年始のごみ収集について（武蔵村山市、令和8年11月27日更新）",
+   "checked": "2026-12-08"
+  },
+  "Tama": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-30",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "12月30日～1月3日までの収集はありません。",
+   "source": "https://www.city.tama.lg.jp/_res/projects/default_project/_page_/001/019/650/kiiro10-12.pdf",
+   "source_title": "令和8年度ごみ・資源収集カレンダー 10〜12月（多摩市）",
+   "checked": "2026-12-08"
+  },
+  "Hamura": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.hamura.tokyo.jp/0000016166.html",
+   "source_title": "令和8年度羽村市資源収集カレンダー",
+   "checked": "2026-12-08"
+  },
+  "Mizuho": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.town.mizuho.tokyo.jp/kurashi/005/009/p006693.html",
+   "source_title": "ごみ・資源物収集カレンダー（瑞穂町）",
+   "checked": "2026-12-08"
+  },
+  "Hinode": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.town.hinode.tokyo.jp/0000004241.html",
+   "source_title": "令和8年度【家庭用】資源とごみの収集カレンダー（日の出町）",
+   "checked": "2026-12-08"
+  },
+  "Okutama": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.town.okutama.tokyo.jp/gyosei/seikatsunobamenkarasagasu/gomi/1956.html",
+   "source_title": "ごみ収集カレンダー（奥多摩町）",
+   "checked": "2026-12-08"
+  },
+  "Chiba-Chuo": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "可燃ごみ: 12/30(水)まで、1/4(月)から",
+    "びん・缶・ペットボトル: 12/30(水)まで、1/4(月)から",
+    "古紙・布類: 12/30(水)まで、1/4(月)から",
+    "不燃ごみ・有害ごみ: 12/28(月)まで、1/4(月)から",
+    "木の枝・刈り草・葉: 12/28(月)まで、1/15(金)から"
+   ],
+   "oversized": "粗大ごみ・一時多量ごみの収集と自己搬入は12/28(月)まで、1/4(月)から。",
+   "note": null,
+   "quote": "家庭ごみの収集日 いずれも、下記日程の各地区収集日。不燃ごみ・有害ごみ 12月28日（月曜日）まで 1月4日（月曜日）から／可燃ごみ 12月30日（水曜日）まで 1月4日（月曜日）から",
+   "source": "https://www.city.chiba.jp/sogoseisaku/shichokoshitsu/kohokocho/dayori26/1201-05.html",
+   "source_title": "ちば市政だより 2026年12月号 年末年始のごみの収集（千葉市）",
+   "checked": "2026-12-08"
+  },
+  "Chiba-Hanamigawa": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "可燃ごみ: 12/30(水)まで、1/4(月)から",
+    "びん・缶・ペットボトル: 12/30(水)まで、1/4(月)から",
+    "古紙・布類: 12/30(水)まで、1/4(月)から",
+    "不燃ごみ・有害ごみ: 12/28(月)まで、1/4(月)から",
+    "木の枝・刈り草・葉: 12/28(月)まで、1/15(金)から"
+   ],
+   "oversized": "粗大ごみ・一時多量ごみの収集と自己搬入は12/28(月)まで、1/4(月)から。",
+   "note": null,
+   "quote": "家庭ごみの収集日 いずれも、下記日程の各地区収集日。不燃ごみ・有害ごみ 12月28日（月曜日）まで 1月4日（月曜日）から／可燃ごみ 12月30日（水曜日）まで 1月4日（月曜日）から",
+   "source": "https://www.city.chiba.jp/sogoseisaku/shichokoshitsu/kohokocho/dayori26/1201-05.html",
+   "source_title": "ちば市政だより 2026年12月号 年末年始のごみの収集（千葉市）",
+   "checked": "2026-12-08"
+  },
+  "Chiba-Inage": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "可燃ごみ: 12/30(水)まで、1/4(月)から",
+    "びん・缶・ペットボトル: 12/30(水)まで、1/4(月)から",
+    "古紙・布類: 12/30(水)まで、1/4(月)から",
+    "不燃ごみ・有害ごみ: 12/28(月)まで、1/4(月)から",
+    "木の枝・刈り草・葉: 12/28(月)まで、1/15(金)から"
+   ],
+   "oversized": "粗大ごみ・一時多量ごみの収集と自己搬入は12/28(月)まで、1/4(月)から。",
+   "note": null,
+   "quote": "家庭ごみの収集日 いずれも、下記日程の各地区収集日。不燃ごみ・有害ごみ 12月28日（月曜日）まで 1月4日（月曜日）から／可燃ごみ 12月30日（水曜日）まで 1月4日（月曜日）から",
+   "source": "https://www.city.chiba.jp/sogoseisaku/shichokoshitsu/kohokocho/dayori26/1201-05.html",
+   "source_title": "ちば市政だより 2026年12月号 年末年始のごみの収集（千葉市）",
+   "checked": "2026-12-08"
+  },
+  "Chiba-Wakaba": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "可燃ごみ: 12/30(水)まで、1/4(月)から",
+    "びん・缶・ペットボトル: 12/30(水)まで、1/4(月)から",
+    "古紙・布類: 12/30(水)まで、1/4(月)から",
+    "不燃ごみ・有害ごみ: 12/28(月)まで、1/4(月)から",
+    "木の枝・刈り草・葉: 12/28(月)まで、1/15(金)から"
+   ],
+   "oversized": "粗大ごみ・一時多量ごみの収集と自己搬入は12/28(月)まで、1/4(月)から。",
+   "note": null,
+   "quote": "家庭ごみの収集日 いずれも、下記日程の各地区収集日。不燃ごみ・有害ごみ 12月28日（月曜日）まで 1月4日（月曜日）から／可燃ごみ 12月30日（水曜日）まで 1月4日（月曜日）から",
+   "source": "https://www.city.chiba.jp/sogoseisaku/shichokoshitsu/kohokocho/dayori26/1201-05.html",
+   "source_title": "ちば市政だより 2026年12月号 年末年始のごみの収集（千葉市）",
+   "checked": "2026-12-08"
+  },
+  "Chiba-Midori": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "可燃ごみ: 12/30(水)まで、1/4(月)から",
+    "びん・缶・ペットボトル: 12/30(水)まで、1/4(月)から",
+    "古紙・布類: 12/30(水)まで、1/4(月)から",
+    "不燃ごみ・有害ごみ: 12/28(月)まで、1/4(月)から",
+    "木の枝・刈り草・葉: 12/28(月)まで、1/15(金)から"
+   ],
+   "oversized": "粗大ごみ・一時多量ごみの収集と自己搬入は12/28(月)まで、1/4(月)から。",
+   "note": null,
+   "quote": "家庭ごみの収集日 いずれも、下記日程の各地区収集日。不燃ごみ・有害ごみ 12月28日（月曜日）まで 1月4日（月曜日）から／可燃ごみ 12月30日（水曜日）まで 1月4日（月曜日）から",
+   "source": "https://www.city.chiba.jp/sogoseisaku/shichokoshitsu/kohokocho/dayori26/1201-05.html",
+   "source_title": "ちば市政だより 2026年12月号 年末年始のごみの収集（千葉市）",
+   "checked": "2026-12-08"
+  },
+  "Chiba-Mihama": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "可燃ごみ: 12/30(水)まで、1/4(月)から",
+    "びん・缶・ペットボトル: 12/30(水)まで、1/4(月)から",
+    "古紙・布類: 12/30(水)まで、1/4(月)から",
+    "不燃ごみ・有害ごみ: 12/28(月)まで、1/4(月)から",
+    "木の枝・刈り草・葉: 12/28(月)まで、1/15(金)から"
+   ],
+   "oversized": "粗大ごみ・一時多量ごみの収集と自己搬入は12/28(月)まで、1/4(月)から。",
+   "note": null,
+   "quote": "家庭ごみの収集日 いずれも、下記日程の各地区収集日。不燃ごみ・有害ごみ 12月28日（月曜日）まで 1月4日（月曜日）から／可燃ごみ 12月30日（水曜日）まで 1月4日（月曜日）から",
+   "source": "https://www.city.chiba.jp/sogoseisaku/shichokoshitsu/kohokocho/dayori26/1201-05.html",
+   "source_title": "ちば市政だより 2026年12月号 年末年始のごみの収集（千葉市）",
+   "checked": "2026-12-08"
+  },
+  "Kawasaki-Kawasaki": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-31",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "小物金属・粗大ごみは12/28まで通常、12/29〜1/3は収集なし、1/4から通常。",
+   "note": null,
+   "quote": "令和8年度 年末年始の資源物と普通ごみの収集日程 12月31日（木）まで／1月1日（祝）から1月3日（日）／1月4日（月）から",
+   "source": "https://www.city.kawasaki.jp/300/page/0000191682.html",
+   "source_title": "令和8年度 年末年始の資源物と普通ごみの収集日程（川崎市）",
+   "checked": "2026-12-08"
+  },
+  "Kawasaki-Saiwai": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-31",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "小物金属・粗大ごみは12/28まで通常、12/29〜1/3は収集なし、1/4から通常。",
+   "note": null,
+   "quote": "令和8年度 年末年始の資源物と普通ごみの収集日程 12月31日（木）まで／1月1日（祝）から1月3日（日）／1月4日（月）から",
+   "source": "https://www.city.kawasaki.jp/300/page/0000191682.html",
+   "source_title": "令和8年度 年末年始の資源物と普通ごみの収集日程（川崎市）",
+   "checked": "2026-12-08"
+  },
+  "Kawasaki-Nakahara": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-31",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "小物金属・粗大ごみは12/28まで通常、12/29〜1/3は収集なし、1/4から通常。",
+   "note": null,
+   "quote": "令和8年度 年末年始の資源物と普通ごみの収集日程 12月31日（木）まで／1月1日（祝）から1月3日（日）／1月4日（月）から",
+   "source": "https://www.city.kawasaki.jp/300/page/0000191682.html",
+   "source_title": "令和8年度 年末年始の資源物と普通ごみの収集日程（川崎市）",
+   "checked": "2026-12-08"
+  },
+  "Kawasaki-Takatsu": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-31",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "小物金属・粗大ごみは12/28まで通常、12/29〜1/3は収集なし、1/4から通常。",
+   "note": null,
+   "quote": "令和8年度 年末年始の資源物と普通ごみの収集日程 12月31日（木）まで／1月1日（祝）から1月3日（日）／1月4日（月）から",
+   "source": "https://www.city.kawasaki.jp/300/page/0000191682.html",
+   "source_title": "令和8年度 年末年始の資源物と普通ごみの収集日程（川崎市）",
+   "checked": "2026-12-08"
+  },
+  "Kawasaki-Miyamae": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-31",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "小物金属・粗大ごみは12/28まで通常、12/29〜1/3は収集なし、1/4から通常。",
+   "note": null,
+   "quote": "令和8年度 年末年始の資源物と普通ごみの収集日程 12月31日（木）まで／1月1日（祝）から1月3日（日）／1月4日（月）から",
+   "source": "https://www.city.kawasaki.jp/300/page/0000191682.html",
+   "source_title": "令和8年度 年末年始の資源物と普通ごみの収集日程（川崎市）",
+   "checked": "2026-12-08"
+  },
+  "Kawasaki-Tama": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-31",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "小物金属・粗大ごみは12/28まで通常、12/29〜1/3は収集なし、1/4から通常。",
+   "note": null,
+   "quote": "令和8年度 年末年始の資源物と普通ごみの収集日程 12月31日（木）まで／1月1日（祝）から1月3日（日）／1月4日（月）から",
+   "source": "https://www.city.kawasaki.jp/300/page/0000191682.html",
+   "source_title": "令和8年度 年末年始の資源物と普通ごみの収集日程（川崎市）",
+   "checked": "2026-12-08"
+  },
+  "Kawasaki-Asao": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-31",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "小物金属・粗大ごみは12/28まで通常、12/29〜1/3は収集なし、1/4から通常。",
+   "note": null,
+   "quote": "令和8年度 年末年始の資源物と普通ごみの収集日程 12月31日（木）まで／1月1日（祝）から1月3日（日）／1月4日（月）から",
+   "source": "https://www.city.kawasaki.jp/300/page/0000191682.html",
+   "source_title": "令和8年度 年末年始の資源物と普通ごみの収集日程（川崎市）",
+   "checked": "2026-12-08"
+  },
+  "Urayasu": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.urayasu.lg.jp/todokede/gomi/dashikata/1009097/1009098.html",
+   "source_title": "猫実、北栄、当代島のごみの収集日（浦安市）",
+   "checked": "2026-12-08"
+  },
+  "Matsudo": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "ごみ収集の休みは、●日曜日 ●５月３日～５月５日 ●１２月３１日～１月３日 です。",
+   "source": "https://www.city.matsudo.chiba.jp/kurashi/gomi_shinyou/shuushuubi/gomikalendar.files/monthly.2026.a_mon.pdf",
+   "source_title": "ごみ出しカレンダー 令和8年度（松戸市）",
+   "checked": "2026-12-08"
+  },
+  "Yashio": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "燃えるごみ（月・木曜日の地区）: 12/28(月)まで、1/4(月)から",
+    "燃えるごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から",
+    "燃えるごみ（水・土曜日の地区）: 12/30(水)まで、1/6(水)から"
+   ],
+   "oversized": null,
+   "note": null,
+   "quote": "≪ 年末年始 ごみの収集日のお知らせ ≫ 燃えるごみ 月・木曜日地区 12月28日（月）→1月4日（月）、火・金 12月29日（火）→1月5日（火）、水・土 12月30日（水）→1月6日（水）",
+   "source": "https://www.city.yashio.lg.jp/kurashi/gomi_kankyo/shushubi/nenmatunensi_gomi.files/nennmatsunennshiR89.pdf",
+   "source_title": "年末年始ごみの収集日について（八潮市）",
+   "checked": "2026-12-08"
+  },
+  "Wako": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "年末年始のごみ収集は下記の期間お休みします。令和8年12月31日（木曜）から令和9年1月3日（日曜）その他の日は通常通りの収集となります。",
+   "source": "https://www.city.wako.lg.jp/kurashi/gomi/1011333/1014198.html",
+   "source_title": "年末年始のごみ収集について（和光市）",
+   "checked": "2026-12-08"
+  },
+  "Funabashi": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "可燃ごみ（月・木の地区）: 12/28(月)まで、1/4(月)から",
+    "可燃ごみ（火・金の地区）: 12/29(火)まで、1/5(火)から",
+    "可燃ごみ（水・土の地区）: 12/30(水)まで、1/6(水)から"
+   ],
+   "oversized": "清掃施設への直接持込は12/31〜1/3休業。粗大ごみ年内収集希望は12/22 16時までの申込、最終受付12/28、年始受付1/4。",
+   "note": "12月の不燃ごみ収集は、今年度から通常の月と同じ月1回です。",
+   "quote": "可燃ごみ 月曜日・木曜日 12月28日（月曜日）／1月4日（月曜日）　火曜日・金曜日 12月29日／1月5日　水曜日・土曜日 12月30日／1月6日",
+   "source": "https://www.city.funabashi.lg.jp/kurashi/gomi/001/p150729.html",
+   "source_title": "年末年始のごみ収集日等について（船橋市）",
+   "checked": "2026-12-08"
+  },
+  "Nagareyama": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.nagareyama.chiba.jp/life/1002401/1002403/1002406.html",
+   "source_title": "【重要】年末年始のごみ処理は計画的に！（流山市）",
+   "checked": "2026-12-08"
+  },
+  "Asaka": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": "12月31日（木曜日）から1月3日（日曜日）のごみの収集はありません。",
+   "source": "https://www.city.asaka.lg.jp/soshiki/15/2026garbage.html",
+   "source_title": "年末年始のごみ収集日程（朝霞市）",
+   "checked": "2026-12-08"
+  },
+  "Niiza": {
+   "status": "published",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "可燃ごみ（月・木曜日の地区）: 12/28(月)まで、1/4(月)から",
+    "可燃ごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から"
+   ],
+   "oversized": null,
+   "note": null,
+   "quote": "年末・年始の可燃ごみの収集日 月曜日・木曜日 12月28日（月曜日）／1月4日（月曜日）　火曜日・金曜日 12月29日（火曜日）／1月5日（火曜日）",
+   "source": "https://www.city.niiza.lg.jp/soshiki/15/nenmatsunenshi.html",
+   "source_title": "年末・年始のごみ収集・環境センターへの直接搬入について（新座市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Tsurumi": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Kanagawa": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Nishi": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Naka": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Minami": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Konan": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Hodogaya": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Asahi": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Isogo": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Kanazawa": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Kohoku": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Midori": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Aoba": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Tsuzuki": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Totsuka": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Sakae": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Izumi": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Yokohama-Seya": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ自己搬入ヤードの受入は12/30正午まで、1/4 9時から。電話申込は12/31〜1/3休み。",
+   "note": null,
+   "quote": "令和８年12月31日(木曜日)から令和９年１月３日(日曜日)まで、資源とごみの収集をお休みさせていただきます。",
+   "source": "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/nenmatsunenshi.html",
+   "source_title": "年末年始の資源とごみの収集日程について（横浜市）",
+   "checked": "2026-12-08"
+  },
+  "Sagamihara-Midori": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ電話受付は12/29〜1/3休止、インターネット申込は1/1〜1/3休止、粗大ごみ受け入れ施設等は12/29〜1/3休み（持込施設の区分により12/31〜1/3の所もあり）。",
+   "note": null,
+   "quote": "12/31～1/3 の収集はお休みです 燃やすしかないごみ・資源・プラ等全て 年内の収集は 12/30（水）までです 年始の収集は 1 / 4（月）からです",
+   "source": "https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/026/380/2026.pdf",
+   "source_title": "令和8年度 年末年始 ごみ収集などのお休み期間について（相模原市）",
+   "checked": "2026-12-08"
+  },
+  "Sagamihara-Chuo": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ電話受付は12/29〜1/3休止、インターネット申込は1/1〜1/3休止、粗大ごみ受け入れ施設等は12/29〜1/3休み（持込施設の区分により12/31〜1/3の所もあり）。",
+   "note": null,
+   "quote": "12/31～1/3 の収集はお休みです 燃やすしかないごみ・資源・プラ等全て 年内の収集は 12/30（水）までです 年始の収集は 1 / 4（月）からです",
+   "source": "https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/026/380/2026.pdf",
+   "source_title": "令和8年度 年末年始 ごみ収集などのお休み期間について（相模原市）",
+   "checked": "2026-12-08"
+  },
+  "Sagamihara-Minami": {
+   "status": "published",
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
+   "last_day": "2026-12-30",
+   "restart": "2027-01-04",
+   "area_dependent": false,
+   "lines": [],
+   "oversized": "粗大ごみ電話受付は12/29〜1/3休止、インターネット申込は1/1〜1/3休止、粗大ごみ受け入れ施設等は12/29〜1/3休み（持込施設の区分により12/31〜1/3の所もあり）。",
+   "note": null,
+   "quote": "12/31～1/3 の収集はお休みです 燃やすしかないごみ・資源・プラ等全て 年内の収集は 12/30（水）までです 年始の収集は 1 / 4（月）からです",
+   "source": "https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/026/380/2026.pdf",
+   "source_title": "令和8年度 年末年始 ごみ収集などのお休み期間について（相模原市）",
+   "checked": "2026-12-08"
+  },
+  "Saitama-Nishi": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "もえるごみ（月・木曜日の地区）: 12/31(木)まで、1/4(月)から",
+    "もえるごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から",
+    "もえるごみ（水・土曜日の地区）: 12/30(水)まで、1/6(水)から",
+    "もえないごみ・有害危険ごみ・資源物1・2類: 12/31(木)までの各地区の収集曜日、1/4(月)以降の各地区の収集曜日"
+   ],
+   "oversized": "粗大ごみの受付は1/1(金)〜1/3(日)休み（インターネット受付を除く）。",
+   "note": null,
+   "quote": "もえるごみ 月・木曜日 最終日12/31(木) 開始日1/4(月)／火・金曜日 12/29(火) 1/5(火)／水・土曜日 12/30(水) 1/6(水)",
+   "source": "https://www.city.saitama.lg.jp/001/006/001/p125436.html",
+   "source_title": "年末年始のごみ収集等のご案内（さいたま市、2026年12月7日更新）",
+   "checked": "2026-12-08"
+  },
+  "Saitama-Kita": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "もえるごみ（月・木曜日の地区）: 12/31(木)まで、1/4(月)から",
+    "もえるごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から",
+    "もえるごみ（水・土曜日の地区）: 12/30(水)まで、1/6(水)から",
+    "もえないごみ・有害危険ごみ・資源物1・2類: 12/31(木)までの各地区の収集曜日、1/4(月)以降の各地区の収集曜日"
+   ],
+   "oversized": "粗大ごみの受付は1/1(金)〜1/3(日)休み（インターネット受付を除く）。",
+   "note": null,
+   "quote": "もえるごみ 月・木曜日 最終日12/31(木) 開始日1/4(月)／火・金曜日 12/29(火) 1/5(火)／水・土曜日 12/30(水) 1/6(水)",
+   "source": "https://www.city.saitama.lg.jp/001/006/001/p125436.html",
+   "source_title": "年末年始のごみ収集等のご案内（さいたま市、2026年12月7日更新）",
+   "checked": "2026-12-08"
+  },
+  "Saitama-Omiya": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "もえるごみ（月・木曜日の地区）: 12/31(木)まで、1/4(月)から",
+    "もえるごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から",
+    "もえるごみ（水・土曜日の地区）: 12/30(水)まで、1/6(水)から",
+    "もえないごみ・有害危険ごみ・資源物1・2類: 12/31(木)までの各地区の収集曜日、1/4(月)以降の各地区の収集曜日"
+   ],
+   "oversized": "粗大ごみの受付は1/1(金)〜1/3(日)休み（インターネット受付を除く）。",
+   "note": null,
+   "quote": "もえるごみ 月・木曜日 最終日12/31(木) 開始日1/4(月)／火・金曜日 12/29(火) 1/5(火)／水・土曜日 12/30(水) 1/6(水)",
+   "source": "https://www.city.saitama.lg.jp/001/006/001/p125436.html",
+   "source_title": "年末年始のごみ収集等のご案内（さいたま市、2026年12月7日更新）",
+   "checked": "2026-12-08"
+  },
+  "Saitama-Minuma": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "もえるごみ（月・木曜日の地区）: 12/31(木)まで、1/4(月)から",
+    "もえるごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から",
+    "もえるごみ（水・土曜日の地区）: 12/30(水)まで、1/6(水)から",
+    "もえないごみ・有害危険ごみ・資源物1・2類: 12/31(木)までの各地区の収集曜日、1/4(月)以降の各地区の収集曜日"
+   ],
+   "oversized": "粗大ごみの受付は1/1(金)〜1/3(日)休み（インターネット受付を除く）。",
+   "note": null,
+   "quote": "もえるごみ 月・木曜日 最終日12/31(木) 開始日1/4(月)／火・金曜日 12/29(火) 1/5(火)／水・土曜日 12/30(水) 1/6(水)",
+   "source": "https://www.city.saitama.lg.jp/001/006/001/p125436.html",
+   "source_title": "年末年始のごみ収集等のご案内（さいたま市、2026年12月7日更新）",
+   "checked": "2026-12-08"
+  },
+  "Saitama-Chuo": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "もえるごみ（月・木曜日の地区）: 12/31(木)まで、1/4(月)から",
+    "もえるごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から",
+    "もえるごみ（水・土曜日の地区）: 12/30(水)まで、1/6(水)から",
+    "もえないごみ・有害危険ごみ・資源物1・2類: 12/31(木)までの各地区の収集曜日、1/4(月)以降の各地区の収集曜日"
+   ],
+   "oversized": "粗大ごみの受付は1/1(金)〜1/3(日)休み（インターネット受付を除く）。",
+   "note": null,
+   "quote": "もえるごみ 月・木曜日 最終日12/31(木) 開始日1/4(月)／火・金曜日 12/29(火) 1/5(火)／水・土曜日 12/30(水) 1/6(水)",
+   "source": "https://www.city.saitama.lg.jp/001/006/001/p125436.html",
+   "source_title": "年末年始のごみ収集等のご案内（さいたま市、2026年12月7日更新）",
+   "checked": "2026-12-08"
+  },
+  "Saitama-Sakura": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "もえるごみ（月・木曜日の地区）: 12/31(木)まで、1/4(月)から",
+    "もえるごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から",
+    "もえるごみ（水・土曜日の地区）: 12/30(水)まで、1/6(水)から",
+    "もえないごみ・有害危険ごみ・資源物1・2類: 12/31(木)までの各地区の収集曜日、1/4(月)以降の各地区の収集曜日"
+   ],
+   "oversized": "粗大ごみの受付は1/1(金)〜1/3(日)休み（インターネット受付を除く）。",
+   "note": null,
+   "quote": "もえるごみ 月・木曜日 最終日12/31(木) 開始日1/4(月)／火・金曜日 12/29(火) 1/5(火)／水・土曜日 12/30(水) 1/6(水)",
+   "source": "https://www.city.saitama.lg.jp/001/006/001/p125436.html",
+   "source_title": "年末年始のごみ収集等のご案内（さいたま市、2026年12月7日更新）",
+   "checked": "2026-12-08"
+  },
+  "Saitama-Urawa": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "もえるごみ（月・木曜日の地区）: 12/31(木)まで、1/4(月)から",
+    "もえるごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から",
+    "もえるごみ（水・土曜日の地区）: 12/30(水)まで、1/6(水)から",
+    "もえないごみ・有害危険ごみ・資源物1・2類: 12/31(木)までの各地区の収集曜日、1/4(月)以降の各地区の収集曜日"
+   ],
+   "oversized": "粗大ごみの受付は1/1(金)〜1/3(日)休み（インターネット受付を除く）。",
+   "note": null,
+   "quote": "もえるごみ 月・木曜日 最終日12/31(木) 開始日1/4(月)／火・金曜日 12/29(火) 1/5(火)／水・土曜日 12/30(水) 1/6(水)",
+   "source": "https://www.city.saitama.lg.jp/001/006/001/p125436.html",
+   "source_title": "年末年始のごみ収集等のご案内（さいたま市、2026年12月7日更新）",
+   "checked": "2026-12-08"
+  },
+  "Saitama-Minami": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "もえるごみ（月・木曜日の地区）: 12/31(木)まで、1/4(月)から",
+    "もえるごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から",
+    "もえるごみ（水・土曜日の地区）: 12/30(水)まで、1/6(水)から",
+    "もえないごみ・有害危険ごみ・資源物1・2類: 12/31(木)までの各地区の収集曜日、1/4(月)以降の各地区の収集曜日"
+   ],
+   "oversized": "粗大ごみの受付は1/1(金)〜1/3(日)休み（インターネット受付を除く）。",
+   "note": null,
+   "quote": "もえるごみ 月・木曜日 最終日12/31(木) 開始日1/4(月)／火・金曜日 12/29(火) 1/5(火)／水・土曜日 12/30(水) 1/6(水)",
+   "source": "https://www.city.saitama.lg.jp/001/006/001/p125436.html",
+   "source_title": "年末年始のごみ収集等のご案内（さいたま市、2026年12月7日更新）",
+   "checked": "2026-12-08"
+  },
+  "Saitama-Midori": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "もえるごみ（月・木曜日の地区）: 12/31(木)まで、1/4(月)から",
+    "もえるごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から",
+    "もえるごみ（水・土曜日の地区）: 12/30(水)まで、1/6(水)から",
+    "もえないごみ・有害危険ごみ・資源物1・2類: 12/31(木)までの各地区の収集曜日、1/4(月)以降の各地区の収集曜日"
+   ],
+   "oversized": "粗大ごみの受付は1/1(金)〜1/3(日)休み（インターネット受付を除く）。",
+   "note": null,
+   "quote": "もえるごみ 月・木曜日 最終日12/31(木) 開始日1/4(月)／火・金曜日 12/29(火) 1/5(火)／水・土曜日 12/30(水) 1/6(水)",
+   "source": "https://www.city.saitama.lg.jp/001/006/001/p125436.html",
+   "source_title": "年末年始のごみ収集等のご案内（さいたま市、2026年12月7日更新）",
+   "checked": "2026-12-08"
+  },
+  "Saitama-Iwatsuki": {
+   "status": "published",
+   "pause": {
+    "from": "2027-01-01",
+    "to": "2027-01-03"
+   },
+   "last_day": null,
+   "restart": null,
+   "area_dependent": true,
+   "lines": [
+    "もえるごみ（月・木曜日の地区）: 12/31(木)まで、1/4(月)から",
+    "もえるごみ（火・金曜日の地区）: 12/29(火)まで、1/5(火)から",
+    "もえるごみ（水・土曜日の地区）: 12/30(水)まで、1/6(水)から",
+    "もえないごみ・有害危険ごみ・資源物1・2類: 12/31(木)までの各地区の収集曜日、1/4(月)以降の各地区の収集曜日"
+   ],
+   "oversized": "粗大ごみの受付は1/1(金)〜1/3(日)休み（インターネット受付を除く）。",
+   "note": null,
+   "quote": "もえるごみ 月・木曜日 最終日12/31(木) 開始日1/4(月)／火・金曜日 12/29(火) 1/5(火)／水・土曜日 12/30(水) 1/6(水)",
+   "source": "https://www.city.saitama.lg.jp/001/006/001/p125436.html",
+   "source_title": "年末年始のごみ収集等のご案内（さいたま市、2026年12月7日更新）",
+   "checked": "2026-12-08"
+  },
+  "Kawaguchi": {
+   "status": "unconfirmed",
+   "pause": null,
+   "last_day": null,
+   "restart": null,
+   "area_dependent": false,
+   "lines": [],
+   "oversized": null,
+   "note": null,
+   "quote": null,
+   "source": "https://www.city.kawaguchi.lg.jp/kurashi_tetsuzuki/gomi_risaikuru/2/2/9640.html",
+   "source_title": "地区別ごみ収集日カレンダー（令和7年・令和8年）（川口市）",
+   "checked": "2026-12-08"
+  }
+ }
+}

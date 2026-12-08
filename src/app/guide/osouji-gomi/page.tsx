@@ -14,7 +14,7 @@ const DATE_PUBLISHED = "2026-11-07";
 const UPDATED = "2026年11月7日";
 
 const RELATED_ITEMS = ["clothes", "futon", "carpet", "kotatsu", "heater", "glass-pottery", "cardboard", "newspaper", "books", "magazine", "cosmetics", "spray-can", "battery", "button-battery", "light-bulb", "pc", "mobile-battery", "calendar", "photo-album"];
-const RELATED_GUIDES = ["sodaigomi-seal", "funyohin-hiyo", "hikkoshi-gomi"];
+const RELATED_GUIDES = ["nenmatsu-nenshi-gomi", "sodaigomi-seal", "funyohin-hiyo", "hikkoshi-gomi"];
 
 export const metadata: Metadata = {
   title: TITLE,

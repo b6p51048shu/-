@@ -142,6 +142,7 @@ function buildEntries() {
       "shogatsu-kazari",
       "sodaigomi-nenmatsu",
       "gomi-zenjitsu",
+      "nenmatsu-nenshi-gomi",
     ].map((slug) => ({
       url: `${BASE}/guide/${slug}/`,
       priority: 0.7,

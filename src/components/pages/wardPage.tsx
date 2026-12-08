@@ -13,6 +13,18 @@ import WardPageClient from "@/components/WardPageClient";
 import SourceNote from "@/components/SourceNote";
 import { getItemBySlug } from "@/data/items";
 import type { PrefSlug } from "@/lib/prefs";
+import type { ReactNode } from "react";
+import {
+  getNenmatsuData,
+  getNenmatsuWard,
+  isFaqEligible,
+  scheduleParts,
+  scheduleSentences,
+  sourceLabel,
+  sourceSuffix,
+  fmtYmdJa,
+  NENMATSU_PAGE_PATH,
+} from "@/lib/nenmatsu";
 
 type Props = { params: Promise<{ ward: string }> };
 
@@ -108,8 +120,51 @@ export function createWardPage(pref: PrefSlug) {
 
     const hasOversizedInfo = Boolean(info.oversized_detail || info.oversized_url);
 
-    const faqs: { q: string; a: string }[] = [
-      {
+    // 年末年始の回答: 公式に休み・最終日・開始日の記載がある自治体だけデータで差し替える。
+    // それ以外（未確認・地区で変わる旨だけの自治体）は従来の文のまま。
+    // JSON-LD（a）は平文のみ。画面（body）は同じ文に出典リンクと一覧ページへのリンクを添える。
+    const nenmatsu = getNenmatsuWard(wardSlug);
+    const nenmatsuFaq = isFaqEligible(nenmatsu)
+      ? (() => {
+          const season = getNenmatsuData().season;
+          const { head, lines, tail } = scheduleParts(nenmatsu);
+          const sentences = scheduleSentences(nenmatsu);
+          const lead = `${wardName}の${season}の年末年始の収集は、次のとおりです。`;
+          return {
+            q: `${wardName}の年末年始（${season}）のごみ収集はいつまでですか？`,
+            a: `${lead}${sentences.join("")}${sourceSuffix(nenmatsu)}`,
+            body: (
+              <div className="faq-a">
+                <p>
+                  {lead}
+                  {head.map((s) => `${s}。`).join("")}
+                </p>
+                {lines.length > 0 && (
+                  <ul style={{ margin: ".3rem 0 .3rem 1.25rem" }}>
+                    {lines.map((l) => (
+                      <li key={l}>{l}。</li>
+                    ))}
+                  </ul>
+                )}
+                {tail.length > 0 && <p>{tail.map((s) => (/[。．.]$/.test(s) ? s : `${s}。`)).join("")}</p>}
+                <p>
+                  （出典:{" "}
+                  <a href={nenmatsu.source} target="_blank" rel="noopener noreferrer">
+                    {sourceLabel(nenmatsu)}
+                  </a>
+                  、{fmtYmdJa(nenmatsu.checked)}確認）
+                </p>
+                <p>
+                  <a href={NENMATSU_PAGE_PATH}>1都3県の年末年始のごみ収集の一覧を見る →</a>
+                </p>
+              </div>
+            ),
+          };
+        })()
+      : null;
+
+    const faqs: { q: string; a: string; body?: ReactNode }[] = [
+      nenmatsuFaq ?? {
         q: `${wardName}のごみ収集は祝日もありますか？`,
         a: `多くの自治体では祝日も通常どおり収集を行いますが、年末年始は特別スケジュールになる場合があります。正確な収集有無は${wardName}公式サイトの収集日案内でご確認ください。`,
       },
@@ -239,7 +294,7 @@ export function createWardPage(pref: PrefSlug) {
             {faqs.map((f) => (
               <div key={f.q} className="faq-item">
                 <p className="faq-q">Q. {f.q}</p>
-                <p className="faq-a">{f.a}</p>
+                {f.body ?? <p className="faq-a">{f.a}</p>}
               </div>
             ))}
           </section>

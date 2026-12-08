@@ -14,7 +14,7 @@ const DATE_PUBLISHED = "2026-11-07";
 const UPDATED = "2026年11月7日";
 
 const RELATED_ITEMS = ["kadomatsu", "christmas-tree", "kamidana", "calendar", "cardboard"];
-const RELATED_GUIDES = ["osouji-gomi", "sodaigomi-nenmatsu"];
+const RELATED_GUIDES = ["nenmatsu-nenshi-gomi", "osouji-gomi", "sodaigomi-nenmatsu"];
 
 export const metadata: Metadata = {
   title: TITLE,

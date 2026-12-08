@@ -14,7 +14,7 @@ const DATE_PUBLISHED = "2026-11-07";
 const UPDATED = "2026年11月7日";
 
 const RELATED_ITEMS = ["cat-litter", "diaper", "cardboard", "spray-can"];
-const RELATED_GUIDES = ["hikkoshi-gomi", "osouji-gomi"];
+const RELATED_GUIDES = ["nenmatsu-nenshi-gomi", "hikkoshi-gomi", "osouji-gomi"];
 
 export const metadata: Metadata = {
   title: TITLE,
