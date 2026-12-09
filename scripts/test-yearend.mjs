@@ -419,6 +419,7 @@ const irrExpected = {
   Itabashi: ["2026-12-31", "2026-12-31"],
   Ikaruga: ["2026-12-29", "2026-12-30"],
   Kamakura: ["2026-12-29", "2026-12-30"],
+  Toyonaka: ["2026-12-29", "2026-12-30"],
 };
 const withIrr = Object.entries(nenmatsu.wards).filter(([, w]) => w.irregular).map(([s]) => s).sort();
 check("実データ: irregular のある区市", withIrr, Object.keys(irrExpected).sort());
@@ -558,16 +559,22 @@ for (const slug of Object.keys(irrExpected)) {
   const ri = realInfo(slug);
   const period = hiddenItemsPeriod(ri);
   check(`実データ ${slug}: 品目を出さない期間は irregular.from〜pause.to`, period, { from: ri.caution.from, to: ri.pause.to });
-  let shown = 0, before = 0, icsShown = 0;
+  // 出してよいのは公式の also（足す日）だけ（16. の「also は明示の要確認の日でも出す」。2026-12-09 豊中の年末の可燃ごみ）
+  let shown = 0, before = 0, icsShown = 0, alsoIn = 0;
   for (const area of ward.areas) {
+    const parsedList = [
+      ...Object.entries(area).filter(([k, v]) => k.endsWith("_parsed") && v && typeof v === "object").map(([, v]) => v),
+      ...(area.extras ?? []).map((e) => e.parsed).filter(Boolean),
+    ];
+    for (const p of parsedList) alsoIn += (p.also ?? []).filter((d) => d >= ri.caution.from && d <= ri.pause.to).length;
     for (let day = D(ri.caution.from); formatISODate(day) <= ri.pause.to; day = addDaysYMD(day, 1)) {
       shown += getGarbageLabelsOnDate(area, day, period).length;
       before += getGarbageLabelsOnDate(area, day, effectivePause(ri)).length;
     }
     icsShown += icsOccurrences(buildIcs(slug, area.area, area, now("2026-12-20"), period), ri.caution.from, ri.pause.to).length;
   }
-  check(`実データ ${slug}: ${ri.caution.from}〜${ri.pause.to} の品目（${ward.areas.length} エリア、直す前は ${before} 件）`, shown, 0);
-  check(`実データ ${slug}: .ics も ${ri.caution.from}〜${ri.pause.to} に予定なし`, icsShown, 0);
+  check(`実データ ${slug}: ${ri.caution.from}〜${ri.pause.to} の品目は also の日だけ（${ward.areas.length} エリア、also ${alsoIn} 件、直す前は ${before} 件）`, shown, alsoIn);
+  check(`実データ ${slug}: .ics も ${ri.caution.from}〜${ri.pause.to} は also の日だけ`, icsShown, alsoIn);
   check(`実データ ${slug}: 直す前は明示の日に品目が出ていた（確かめの道具が効いている）`, before > 0, true);
 }
 // 実データの例
