@@ -7,6 +7,8 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { YearEndInfo } from "./yearEnd";
+import { isPauseUsable } from "./yearEndPauseReview";
 
 /** 参照する年末年始データの年（ここだけ切り替える） */
 export const NENMATSU_DATA_YEAR = 2026;
@@ -139,4 +141,38 @@ export function scheduleSentences(w: NenmatsuWard): string[] {
 
 export function sourceSuffix(w: NenmatsuWard): string {
   return `（出典: ${sourceLabel(w)}、${fmtYmdJa(w.checked)}確認）`;
+}
+
+/** 区市ページの年末年始の回答（よくある質問）に付ける id。エリアページの帯からここへリンクする */
+export const NENMATSU_FAQ_ID = "nenmatsu";
+
+/**
+ * エリアページ（サーバー側）からクライアントの部品へ渡す、区市1つぶんの年末年始の情報（2026-12-09）。
+ * 年末年始データ全体はクライアントへ渡さず、ここで必要最小限だけを取り出す。
+ * - pause は公式に書かれた休止期間（published の区市だけ）。日付を補わない
+ * - hideInPause は src/lib/yearEndPauseReview.ts の見極めに通った区市だけ true
+ * - 年末年始データに無い区市（新しい自治体など）は、公式の URL に区市の info_url を使う
+ */
+export function getYearEndInfo(
+  wardSlug: string,
+  wardName: string,
+  pref: string,
+  infoUrl: string | undefined,
+): YearEndInfo {
+  const data = getNenmatsuData();
+  const { startYear, endYear } = seasonYears(data.season);
+  const w = getNenmatsuWard(wardSlug);
+  const pause = w && w.status === "published" && w.pause ? { from: w.pause.from, to: w.pause.to } : null;
+  return {
+    wardName,
+    pause,
+    hideInPause: isPauseUsable(wardSlug, w, data.season),
+    sourceUrl: w?.source ?? infoUrl ?? null,
+    sourceTitle: w ? w.source_title : null,
+    checked: w?.checked ?? null,
+    seasonStartYear: startYear,
+    seasonEndYear: endYear,
+    wardFaqHref: isFaqEligible(w) ? `/${pref}/${wardSlug}/#${NENMATSU_FAQ_ID}` : null,
+    guideHref: w ? NENMATSU_PAGE_PATH : null,
+  };
 }

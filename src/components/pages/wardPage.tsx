@@ -23,6 +23,7 @@ import {
   sourceLabel,
   sourceSuffix,
   fmtYmdJa,
+  NENMATSU_FAQ_ID,
   NENMATSU_PAGE_PATH,
 } from "@/lib/nenmatsu";
 
@@ -131,6 +132,8 @@ export function createWardPage(pref: PrefSlug) {
           const sentences = scheduleSentences(nenmatsu);
           const lead = `${wardName}の${season}の年末年始の収集は、次のとおりです。`;
           return {
+            // エリアページの年末年始の帯からこの回答へリンクする（2026-12-09）
+            id: NENMATSU_FAQ_ID,
             q: `${wardName}の年末年始（${season}）のごみ収集はいつまでですか？`,
             a: `${lead}${sentences.join("")}${sourceSuffix(nenmatsu)}`,
             body: (
@@ -163,7 +166,7 @@ export function createWardPage(pref: PrefSlug) {
         })()
       : null;
 
-    const faqs: { q: string; a: string; body?: ReactNode }[] = [
+    const faqs: { id?: string; q: string; a: string; body?: ReactNode }[] = [
       nenmatsuFaq ?? {
         q: `${wardName}のごみ収集は祝日もありますか？`,
         a: `多くの自治体では祝日も通常どおり収集を行いますが、年末年始は特別スケジュールになる場合があります。正確な収集有無は${wardName}公式サイトの収集日案内でご確認ください。`,
@@ -292,7 +295,7 @@ export function createWardPage(pref: PrefSlug) {
           <section className="faq-section">
             <h2 className="section-title">よくある質問</h2>
             {faqs.map((f) => (
-              <div key={f.q} className="faq-item">
+              <div key={f.q} id={f.id} className="faq-item">
                 <p className="faq-q">Q. {f.q}</p>
                 {f.body ?? <p className="faq-a">{f.a}</p>}
               </div>

@@ -97,8 +97,26 @@ export function isScheduleDeterminable(parsed: ParsedSchedule | undefined): bool
 }
 
 /**
+ * 収集の休止期間（年末年始など）。from・to は "YYYY-MM-DD"（日本時間・両端を含む）。
+ * 2026-12-09 追加。データは public/data/nenmatsu/{年}.json の pause（エリアページがサーバー側で取り出して渡す）。
+ */
+export type PausePeriod = { from: string; to: string };
+
+/** ymd が休止期間の中か（pause が無い・読めない値なら false） */
+export function isInPause(ymd: YMD, pause: PausePeriod | null | undefined): boolean {
+  if (!pause) return false;
+  const from = parseISODate(pause.from);
+  const to = parseISODate(pause.to);
+  if (!from || !to) return false;
+  return diffDaysYMD(ymd, from) >= 0 && diffDaysYMD(to, ymd) >= 0;
+}
+
+/**
  * 収集日の判定（唯一の判定関数）。ymd は日本時間の年月日。
  *
+ * - pause（任意）: 休止期間。期間内の日は、決まりから出る品目（weekly・nth・biweekly・cycle）を出さない。
+ *             dates は日付で明示された収集日（公式の臨時収集日を含む）なので、期間内でもそのまま出す。
+ *             周期（隔週・n日ごと）は anchor から数えるので、休んだ回を後ろへ送らない（周期はずれない）
  * - weekly:   曜日が days に入っていれば収集あり
  * - nth:      その月の中でその曜日が何回目か（1〜5）が weeks に入っていれば収集あり
  * - biweekly: anchor（1回目の収集日）から14日ごとの7日間のうち、曜日が days に入る日。
@@ -108,8 +126,13 @@ export function isScheduleDeterminable(parsed: ParsedSchedule | undefined): bool
  * - unknown:  判定しない
  * - from（全型共通・任意）: この日より前は収集なし
  */
-export function isCollectionDay(parsed: ParsedSchedule | undefined, ymd: YMD): boolean {
+export function isCollectionDay(
+  parsed: ParsedSchedule | undefined,
+  ymd: YMD,
+  pause?: PausePeriod | null,
+): boolean {
   if (!parsed || !isScheduleDeterminable(parsed)) return false;
+  if (parsed.type !== "dates" && isInPause(ymd, pause)) return false;
   if (parsed.from) {
     const from = parseISODate(parsed.from);
     // from が読めない値なら、開始前に出してしまわないよう判定しない（保守側）
@@ -165,9 +188,9 @@ export function getParsedSchedule(schedule: AreaSchedule, key: GarbageKey): Pars
   return schedule[`${key}_parsed`];
 }
 
-/** 指定日（日本時間の年月日）に収集があるごみ種別キーを返す */
-export function getGarbageKeysOnDate(schedule: AreaSchedule, ymd: YMD): GarbageKey[] {
-  return GARBAGE_KEYS.filter((key) => isCollectionDay(getParsedSchedule(schedule, key), ymd));
+/** 指定日（日本時間の年月日）に収集があるごみ種別キーを返す（pause は休止期間。isCollectionDay を参照） */
+export function getGarbageKeysOnDate(schedule: AreaSchedule, ymd: YMD, pause?: PausePeriod | null): GarbageKey[] {
+  return GARBAGE_KEYS.filter((key) => isCollectionDay(getParsedSchedule(schedule, key), ymd, pause));
 }
 
 /**
@@ -184,13 +207,31 @@ export function getDatedExtras(schedule: AreaSchedule): ExtraSchedule[] {
  * 指定日（日本時間の年月日）に収集がある品目の表示名。
  * 5つの枠（labels 優先）→ 追加の品目（extras）の順。extras が無い区市は getGarbageKeysOnDate と同じ結果。
  */
-export function getGarbageLabelsOnDate(schedule: AreaSchedule, ymd: YMD): string[] {
+export function getGarbageLabelsOnDate(schedule: AreaSchedule, ymd: YMD, pause?: PausePeriod | null): string[] {
   return [
-    ...getGarbageKeysOnDate(schedule, ymd).map((key) => garbageLabel(schedule, key)),
+    ...getGarbageKeysOnDate(schedule, ymd, pause).map((key) => garbageLabel(schedule, key)),
     ...getDatedExtras(schedule)
-      .filter((e) => isCollectionDay(e.parsed, ymd))
+      .filter((e) => isCollectionDay(e.parsed, ymd, pause))
       .map((e) => e.label),
   ];
+}
+
+/**
+ * start 以降で最初の収集日（休止期間の中の日は、dates で明示された日を除いて飛ばす）。
+ * maxDays 日先まで探して無ければ null。
+ */
+export function nextCollectionOnOrAfter(
+  parsed: ParsedSchedule | undefined,
+  start: YMD,
+  pause?: PausePeriod | null,
+  maxDays = 400,
+): YMD | null {
+  if (!parsed || !isScheduleDeterminable(parsed)) return null;
+  for (let i = 0; i <= maxDays; i++) {
+    const day = addDaysYMD(start, i);
+    if (isCollectionDay(parsed, day, pause)) return day;
+  }
+  return null;
 }
 
 /**

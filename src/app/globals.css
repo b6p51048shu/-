@@ -450,6 +450,18 @@ a:hover { text-decoration: underline; }
   font-weight: 600;
 }
 .today-none { color: var(--gray-400); font-size: .9rem; }
+/* 年末年始の休止期間（2026-12-09） */
+.today-none.today-pause { color: var(--gray-700, #374151); line-height: 1.7; overflow-wrap: anywhere; }
+.today-pause-source { display: block; margin-top: .25rem; font-size: .8rem; color: var(--gray-600); }
+.today-pause-source a { color: inherit; text-decoration: underline; }
+.yearend-banner { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626; border-radius: var(--radius); padding: .875rem 1.1rem; margin-bottom: 1.5rem; font-size: .9rem; color: #7f1d1d; line-height: 1.7; overflow-wrap: anywhere; }
+.yearend-banner-title { font-weight: 700; margin: 0; }
+.yearend-banner-links { margin: .35rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .85rem; }
+.yearend-banner-links a { color: #b91c1c; text-decoration: underline; }
+.yearend-banner-checked { color: #991b1b; }
+.cal-cell.cal-pause-day { background: #f3f4f6; }
+.cal-badge.cal-pause-badge { background: #6b7280; color: #fff; }
+.cal-pause-note { margin: .75rem 0 0; font-size: .8rem; color: var(--gray-600); text-align: center; line-height: 1.6; }
 
 /* ── Ward Grid ── */
 .ward-grid {

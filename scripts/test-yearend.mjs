@@ -1,0 +1,227 @@
+// 年末年始の休止期間の判定のテスト（2026-12-09）。フレームワークは使わない。
+//   node scripts/test-yearend.mjs
+// src/lib の TypeScript を esbuild（devDependencies にある）でまとめてから読み込み、
+// 任意の日付を「今日」として渡して確かめる。失敗があれば終了コード 1。
+// あわせて、年末年始データ（public/data/nenmatsu/*.json）の pause のある区市について、
+// 休止期間の中の日に「収集する」と読める記載が無いか（機械の確かめ）の結果を一覧で出す。
+
+import { build } from "esbuild";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+// ── TypeScript をまとめて読み込む ──
+const entry = `
+export * from "./src/lib/garbageSchedule";
+export * from "./src/lib/ics";
+export * from "./src/lib/yearEnd";
+export { findPauseConflicts, isPauseUsable, PAUSE_EXCLUDED, REVIEWED_SEASON } from "./src/lib/yearEndPauseReview";
+`;
+const result = await build({
+  stdin: { contents: entry, resolveDir: ROOT, loader: "ts" },
+  bundle: true,
+  format: "esm",
+  platform: "node",
+  write: false,
+  logLevel: "silent",
+});
+const dir = mkdtempSync(join(tmpdir(), "yearend-test-"));
+const bundlePath = join(dir, "bundle.mjs");
+writeFileSync(bundlePath, result.outputFiles[0].text);
+const lib = await import(pathToFileURL(bundlePath).href);
+rmSync(dir, { recursive: true, force: true });
+
+const {
+  isCollectionDay,
+  getGarbageLabelsOnDate,
+  nextCollectionOnOrAfter,
+  parseISODate,
+  addDaysYMD,
+  formatISODate,
+  buildIcs,
+  bannerKindOn,
+  effectivePause,
+  findPauseConflicts,
+  isPauseUsable,
+  PAUSE_EXCLUDED,
+  REVIEWED_SEASON,
+} = lib;
+
+let failed = 0;
+let passed = 0;
+function check(name, actual, expected) {
+  const a = JSON.stringify(actual);
+  const e = JSON.stringify(expected);
+  if (a === e) {
+    passed++;
+  } else {
+    failed++;
+    console.error(`NG ${name}\n   実際: ${a}\n   期待: ${e}`);
+  }
+}
+const D = (s) => parseISODate(s);
+
+const PAUSE = { from: "2026-12-31", to: "2027-01-03" };
+
+// ── 1. 決まりから出る品目は休止期間に出ない ──
+const thu = { type: "weekly", days: [4] }; // 毎週木曜
+check("毎週木: 12/24(木) は出る", isCollectionDay(thu, D("2026-12-24"), PAUSE), true);
+check("毎週木: 12/31(木) は休止期間なので出ない", isCollectionDay(thu, D("2026-12-31"), PAUSE), false);
+check("毎週木: 1/7(木) は出る", isCollectionDay(thu, D("2027-01-07"), PAUSE), true);
+check("毎週木: 休止期間を渡さなければ 12/31 も出る（従来どおり）", isCollectionDay(thu, D("2026-12-31")), true);
+check("毎週木: pause=null は従来どおり", isCollectionDay(thu, D("2026-12-31"), null), true);
+
+const sat = { type: "weekly", days: [6] };
+check("毎週土: 1/2(土) は出ない", isCollectionDay(sat, D("2027-01-02"), PAUSE), false);
+check("毎週土: 1/9(土) は出る", isCollectionDay(sat, D("2027-01-09"), PAUSE), true);
+
+const nthFri1 = { type: "nth", days: [5], weeks: [1] }; // 第1金
+check("第1金: 1/1(金) は出ない", isCollectionDay(nthFri1, D("2027-01-01"), PAUSE), false);
+check("第1金: 12/4(金) は出る", isCollectionDay(nthFri1, D("2026-12-04"), PAUSE), true);
+check("第1金: 2/5(金) は出る", isCollectionDay(nthFri1, D("2027-02-05"), PAUSE), true);
+
+// ── 2. dates は日付で明示されているのでそのまま出る ──
+const dates = { type: "dates", dates: ["2026-12-26", "2027-01-02", "2027-01-09"] };
+check("dates: 12/26 は期間外なので出る", isCollectionDay(dates, D("2026-12-26"), PAUSE), true);
+check("dates: 1/2 は期間内でも明示されているので出る", isCollectionDay(dates, D("2027-01-02"), PAUSE), true);
+check("dates: 1/1 は一覧に無いので出ない", isCollectionDay(dates, D("2027-01-01"), PAUSE), false);
+
+// ── 3. 隔週（anchor つき）は休止期間を飛ばしても周期がずれない ──
+const bi = { type: "biweekly", days: [4], anchor: "2026-12-17" }; // 12/17 から2週ごとの木曜
+check("隔週木: 12/17 は出る", isCollectionDay(bi, D("2026-12-17"), PAUSE), true);
+check("隔週木: 12/24 は出ない（休みの週）", isCollectionDay(bi, D("2026-12-24"), PAUSE), false);
+check("隔週木: 12/31 は休止期間なので出ない", isCollectionDay(bi, D("2026-12-31"), PAUSE), false);
+check("隔週木: 1/7 は出ない（休んだ回を後ろへ送らない）", isCollectionDay(bi, D("2027-01-07"), PAUSE), false);
+check("隔週木: 1/14 は出る（周期どおり）", isCollectionDay(bi, D("2027-01-14"), PAUSE), true);
+check(
+  "隔週木: 12/18 以降の次の収集日は 1/14",
+  formatISODate(nextCollectionOnOrAfter(bi, D("2026-12-18"), PAUSE)),
+  "2027-01-14",
+);
+check(
+  "隔週木: 休止期間なしなら 12/18 以降の次の収集日は 12/31",
+  formatISODate(nextCollectionOnOrAfter(bi, D("2026-12-18"))),
+  "2026-12-31",
+);
+
+// ── 4. n日ごと ──
+const cyc = { type: "cycle", interval: 28, anchor: "2026-12-05" }; // 12/5, 1/2, 1/30
+check("28日ごと: 1/2 は休止期間なので出ない", isCollectionDay(cyc, D("2027-01-02"), PAUSE), false);
+check("28日ごと: 1/30 は出る（ずれない）", isCollectionDay(cyc, D("2027-01-30"), PAUSE), true);
+check("28日ごと: 1/3 は出ない（後ろへ送らない）", isCollectionDay(cyc, D("2027-01-03"), PAUSE), false);
+
+// ── 5. 休止期間の外の日付は、渡しても渡さなくても同じ（1年ぶん・全種類） ──
+const samples = [thu, sat, nthFri1, dates, bi, cyc, { type: "nth", days: [1, 3], weeks: [2, 4] }, { type: "weekly", days: [1, 4], from: "2026-12-15" }];
+let diffOutside = 0;
+let start = D("2026-10-01");
+for (let i = 0; i < 365; i++) {
+  const day = addDaysYMD(start, i);
+  const iso = formatISODate(day);
+  if (iso >= PAUSE.from && iso <= PAUSE.to) continue;
+  for (const p of samples) {
+    if (isCollectionDay(p, day, PAUSE) !== isCollectionDay(p, day)) diffOutside++;
+  }
+}
+check("休止期間の外の日は判定が変わらない（365日×8種類）", diffOutside, 0);
+
+// ── 6. 今日/明日の品目（ラベル） ──
+const schedule = {
+  area: "テスト",
+  slug: "test",
+  burnable: "月・木",
+  burnable_parsed: { type: "weekly", days: [1, 4] },
+  recyclable: "土",
+  recyclable_parsed: { type: "weekly", days: [6] },
+  extras: [
+    { label: "臨時収集", value: "1/2", parsed: { type: "dates", dates: ["2027-01-02"] } },
+  ],
+};
+check("12/31 の品目は無い", getGarbageLabelsOnDate(schedule, D("2026-12-31"), PAUSE), []);
+check("1/2 は日付で明示された品目だけ出る", getGarbageLabelsOnDate(schedule, D("2027-01-02"), PAUSE), ["臨時収集"]);
+check("1/4 は通常に戻る", getGarbageLabelsOnDate(schedule, D("2027-01-04"), PAUSE), ["燃やすごみ"]);
+check("休止期間なしなら 12/31 は燃やすごみ", getGarbageLabelsOnDate(schedule, D("2026-12-31")), ["燃やすごみ"]);
+
+// ── 7. .ics: 繰り返しの予定から休止期間の回を除く ──
+const now = (iso) => Date.UTC(...iso.split("-").map((v, i) => (i === 1 ? Number(v) - 1 : Number(v)))) - 9 * 3600 * 1000 + 12 * 3600 * 1000; // その日の日本時間 12:00
+const icsSchedule = { area: "テスト", slug: "t", burnable: "木", burnable_parsed: thu, unburnable: "隔週木", unburnable_parsed: bi };
+const ics1 = buildIcs("テスト区", "テスト", icsSchedule, now("2026-12-20"), PAUSE);
+check("ics(12/20): 燃やすごみの1回目は 12/24", ics1.includes("DTSTART;TZID=Asia/Tokyo:20261224T080000"), true);
+check("ics(12/20): 12/31 を EXDATE で除く", ics1.includes("EXDATE;TZID=Asia/Tokyo:20261231T080000"), true);
+check("ics(12/20): 隔週は 1回目 12/31 が休止期間なので 1/14", ics1.includes("DTSTART;TZID=Asia/Tokyo:20270114T080000"), true);
+check("ics(12/20): RRULE は変えない", ics1.includes("RRULE:FREQ=WEEKLY;BYDAY=TH\r\n"), true);
+const ics2 = buildIcs("テスト区", "テスト", icsSchedule, now("2026-12-30"), PAUSE);
+check("ics(12/30): 1回目は 1/7、EXDATE なし", [ics2.includes("DTSTART;TZID=Asia/Tokyo:20270107T080000"), ics2.includes("EXDATE")], [true, false]);
+const ics3 = buildIcs("テスト区", "テスト", icsSchedule, now("2026-12-20"));
+check("ics: 休止期間なしなら従来どおり（EXDATE なし）", ics3.includes("EXDATE"), false);
+const icsDates = buildIcs("テスト区", "テスト", { area: "t", slug: "t", burnable: "臨時", burnable_parsed: dates }, now("2026-12-20"), PAUSE);
+check("ics: dates は期間内の 1/2 も書き出す", icsDates.includes("DTSTART;TZID=Asia/Tokyo:20270102T080000"), true);
+
+// ── 8. 帯を出す期間 ──
+const info = {
+  wardName: "テスト区",
+  pause: PAUSE,
+  hideInPause: true,
+  sourceUrl: "https://example.invalid/",
+  sourceTitle: null,
+  checked: "2026-12-08",
+  seasonStartYear: 2026,
+  seasonEndYear: 2027,
+  wardFaqHref: null,
+  guideHref: null,
+};
+check("帯(休止期間あり): 12/10 は出さない", bannerKindOn(info, D("2026-12-10")), null);
+check("帯(休止期間あり): 12/16 は出さない", bannerKindOn(info, D("2026-12-16")), null);
+check("帯(休止期間あり): 12/17（14日前）から出す", bannerKindOn(info, D("2026-12-17")), "pause");
+check("帯(休止期間あり): 12/20", bannerKindOn(info, D("2026-12-20")), "pause");
+check("帯(休止期間あり): 1/3 まで", bannerKindOn(info, D("2027-01-03")), "pause");
+check("帯(休止期間あり): 1/4 は出さない", bannerKindOn(info, D("2027-01-04")), null);
+const noPause = { ...info, pause: null, hideInPause: false };
+check("帯(データなし): 12/19 は出さない", bannerKindOn(noPause, D("2026-12-19")), null);
+check("帯(データなし): 12/20 から", bannerKindOn(noPause, D("2026-12-20")), "general");
+check("帯(データなし): 1/5 まで", bannerKindOn(noPause, D("2027-01-05")), "general");
+check("帯(データなし): 1/6 は出さない", bannerKindOn(noPause, D("2027-01-06")), null);
+const excluded = { ...info, hideInPause: false };
+check("帯(外した区市): 日付を書かない文", bannerKindOn(excluded, D("2026-12-31")), "general");
+check("effectivePause: 外した区市は null", effectivePause(excluded), null);
+check("effectivePause: 使う区市は期間", effectivePause(info), PAUSE);
+
+// ── 9. 機械の確かめ（作った例で） ──
+const base = { status: "published", pause: PAUSE, last_day: null, restart: null, area_dependent: false, lines: [], oversized: null, note: null, quote: null, source: "", source_title: null, checked: "2026-12-08" };
+const season = "2026-2027";
+check("確かめ: 休みだけの文は食い違いなし", findPauseConflicts({ ...base, quote: "12月31日（木曜日）から1月3日（日曜日）まで、収集をお休みします。" }, season).length, 0);
+check("確かめ: 12/31 は燃やすごみのみ収集 → 食い違い", findPauseConflicts({ ...base, note: "12/31(木)は燃やすごみのみ収集します。" }, season).length > 0, true);
+check("確かめ: 1/3 から収集 → 食い違い", findPauseConflicts({ ...base, lines: ["燃やすごみ: 12/30(水)まで、1/3(日)から"] }, season).length > 0, true);
+check("確かめ: 年内は 1/1 まで → 食い違い", findPauseConflicts({ ...base, lines: ["資源: １月１日（金）まで"] }, season).length > 0, true);
+check("確かめ: last_day が期間内 → 食い違い", findPauseConflicts({ ...base, last_day: "2026-12-31" }, season).length > 0, true);
+check("確かめ: restart が期間内 → 食い違い", findPauseConflicts({ ...base, restart: "2027-01-02" }, season).length > 0, true);
+check("確かめ: 期間外の 12/31 の臨時収集は食い違いではない（休止期間が 1/1〜）", findPauseConflicts({ ...base, pause: { from: "2027-01-01", to: "2027-01-03" }, note: "12/31(木)は一部の地域で可燃ごみだけ収集します。" }, season).length, 0);
+check("確かめ: 目で確かめていない季節は使わない", isPauseUsable("X", base, "2027-2028"), false);
+
+// ── 10. 実データ: pause のある区市の一覧 ──
+const nenmatsu = JSON.parse(readFileSync(join(ROOT, "public", "data", "nenmatsu", "2026.json"), "utf-8"));
+console.log(`\n年末年始データ: season=${nenmatsu.season}（目で確かめた季節: ${REVIEWED_SEASON}）`);
+const withPause = Object.entries(nenmatsu.wards).filter(([, w]) => w.pause);
+let usable = 0;
+const notUsable = [];
+for (const [slug, w] of withPause) {
+  const conflicts = findPauseConflicts(w, nenmatsu.season);
+  const ok = isPauseUsable(slug, w, nenmatsu.season);
+  if (ok) usable++;
+  else notUsable.push(`${slug}: ${PAUSE_EXCLUDED[slug] ?? conflicts.map((c) => c.reason).join(" / ") ?? "?"}`);
+}
+console.log(`pause のある区市 ${withPause.length} のうち、休止期間による非表示の対象 ${usable}、外した区市 ${notUsable.length}`);
+for (const line of notUsable) console.log(`  外した: ${line}`);
+
+// 実データの例: 港区の最初のエリアで 12/31 と 1/4
+const minato = JSON.parse(readFileSync(join(ROOT, "public", "data", "wards", "Minato.json"), "utf-8"));
+const mArea = minato.areas[0];
+const mPause = nenmatsu.wards.Minato.pause;
+console.log(`\n港区 ${mArea.area}: 12/31=${JSON.stringify(getGarbageLabelsOnDate(mArea, D("2026-12-31"), mPause))} 1/4=${JSON.stringify(getGarbageLabelsOnDate(mArea, D("2027-01-04"), mPause))}`);
+check("実データ 港区: 12/31 は品目なし", getGarbageLabelsOnDate(mArea, D("2026-12-31"), mPause), []);
+
+console.log(`\n結果: ${passed} 件 OK、${failed} 件 NG`);
+process.exit(failed > 0 ? 1 : 0);

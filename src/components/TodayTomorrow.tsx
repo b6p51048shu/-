@@ -17,14 +17,38 @@ import {
   dayOfWeekYMD,
   getGarbageLabelsOnDate,
   jstToday,
+  type YMD,
 } from "@/lib/garbageSchedule";
 import type { AreaSchedule } from "@/lib/data";
+import { effectivePause, fmtYmdJaIso, isHiddenPauseDay, pauseRangeText, type YearEndInfo } from "@/lib/yearEnd";
 
-type Props = { schedule: AreaSchedule };
+type Props = {
+  schedule: AreaSchedule;
+  /** 年末年始の休止期間（2026-12-09）。休止期間の日は、決まりから出る品目を出さず「休止期間のため収集はありません」と出す */
+  yearEnd?: YearEndInfo | null;
+};
 
 const DAY_NAMES = ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"];
 
-export default function TodayTomorrow({ schedule }: Props) {
+/** 休止期間のため収集が無い日の文と出典（日付・出典はデータから） */
+function PauseNone({ yearEnd }: { yearEnd: YearEndInfo }) {
+  return (
+    <span className="today-none today-pause">
+      年末年始の休止期間（{pauseRangeText(yearEnd.pause!)}）のため、収集はありません
+      {yearEnd.sourceUrl && (
+        <span className="today-pause-source">
+          出典:{" "}
+          <a href={yearEnd.sourceUrl} target="_blank" rel="noopener noreferrer">
+            {yearEnd.sourceTitle ?? `${yearEnd.wardName}公式サイト`}
+          </a>
+          {yearEnd.checked && `（${fmtYmdJaIso(yearEnd.checked)}確認）`}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export default function TodayTomorrow({ schedule, yearEnd }: Props) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -59,10 +83,14 @@ export default function TodayTomorrow({ schedule }: Props) {
   // 第n曜・隔週（起点日あり）・n日ごと・日付の一覧・開始日(from)もここで正しく反映される。
   // 追加の品目（extras）も parsed があるものは同じ規則で出す（5つの枠の後ろに並ぶ）。
   // 起点日の無い隔週と unknown はここには出さない（areaPage 側に案内の1行を出す）。
+  // 年末年始の休止期間（使ってよいと確かめた区市だけ）の日は、決まりから出る品目を出さない。日付で明示された品目は出す
+  const pause = effectivePause(yearEnd);
   const today = jstToday();
   const tomorrow = addDaysYMD(today, 1);
-  const todayItems = getGarbageLabelsOnDate(schedule, today);
-  const tomorrowItems = getGarbageLabelsOnDate(schedule, tomorrow);
+  const todayItems = getGarbageLabelsOnDate(schedule, today, pause);
+  const tomorrowItems = getGarbageLabelsOnDate(schedule, tomorrow, pause);
+  const noneText = (day: YMD) =>
+    yearEnd && isHiddenPauseDay(yearEnd, day) ? <PauseNone yearEnd={yearEnd} /> : <span className="today-none">収集なし</span>;
   const todayName = DAY_NAMES[dayOfWeekYMD(today)];
   const tomorrowName = DAY_NAMES[dayOfWeekYMD(tomorrow)];
 
@@ -76,7 +104,7 @@ export default function TodayTomorrow({ schedule }: Props) {
               <span key={`${i}-${item}`} className="today-badge">✅ {item}</span>
             ))
           ) : (
-            <span className="today-none">収集なし</span>
+            noneText(today)
           )}
         </div>
       </div>
@@ -90,7 +118,7 @@ export default function TodayTomorrow({ schedule }: Props) {
               </span>
             ))
           ) : (
-            <span className="today-none">収集なし</span>
+            noneText(tomorrow)
           )}
         </div>
       </div>

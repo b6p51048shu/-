@@ -11,6 +11,8 @@ import GarbageCalendar from "@/components/GarbageCalendar";
 import BagsPanel from "@/components/BagsPanel";
 import SourceNote from "@/components/SourceNote";
 import TodayTomorrow from "@/components/TodayTomorrow";
+import YearEndBanner from "@/components/YearEndBanner";
+import { getYearEndInfo } from "@/lib/nenmatsu";
 import { breadcrumbJsonLd, nearbyAreas } from "@/lib/jsonld";
 import { formatISODate, garbageLabel, getUndeterminedBiweeklyKeys, jstToday } from "@/lib/garbageSchedule";
 import { notFound } from "next/navigation";
@@ -116,6 +118,10 @@ export function createAreaPage(pref: PrefSlug) {
     // 公式の収集カレンダーで確かめるよう案内の1行を出す（unknown と同じく公式URLへのリンクつき）
     const undeterminedBiweeklyLabels = getUndeterminedBiweeklyKeys(schedule).map((k) => garbageLabel(schedule, k));
 
+    // 年末年始（2026-12-09）: 年末年始データから、この区市の休止期間・公式URL・題名・確認日・使ってよいかだけを取り出して
+    // クライアントの部品（帯・今日/明日・カレンダー・.ics）へ渡す。データ全体はクライアントへ渡さない
+    const yearEnd = getYearEndInfo(wardSlug, wardName, pref, wardInfo?.info_url);
+
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -169,6 +175,9 @@ export function createAreaPage(pref: PrefSlug) {
             </p>
           )}
 
+          {/* 年末年始のお知らせの帯（ブラウザの今日で出し分け。季節の外は何も出さない） */}
+          <YearEndBanner info={yearEnd} />
+
           {/* 収集日データが無い地域：公式の収集日案内へ誘導 */}
           {!hasAnySchedule && (
             <div className="noschedule-notice">
@@ -193,7 +202,7 @@ export function createAreaPage(pref: PrefSlug) {
               ブラウザ側でJSTの今日/明日を算出するクライアントコンポーネントに切り出している。 */}
           {hasAnySchedule && (
           <>
-          <TodayTomorrow schedule={schedule} />
+          <TodayTomorrow schedule={schedule} yearEnd={yearEnd} />
 
           {/* 隔週（起点日なし）の案内 */}
           {undeterminedBiweeklyLabels.length > 0 && (
@@ -220,10 +229,10 @@ export function createAreaPage(pref: PrefSlug) {
           )}
 
           {/* カレンダービュー */}
-          <GarbageCalendar wardName={wardName} areaName={areaName} schedule={schedule} builtOn={formatISODate(jstToday())} />
+          <GarbageCalendar wardName={wardName} areaName={areaName} schedule={schedule} builtOn={formatISODate(jstToday())} yearEnd={yearEnd} />
 
           {/* カレンダー同期 */}
-          <IcsButton wardName={wardName} areaName={areaName} schedule={schedule} />
+          <IcsButton wardName={wardName} areaName={areaName} schedule={schedule} yearEnd={yearEnd} />
 
           {/* 品目ごとの収集日の表（追加の品目 extras がある区市だけ。5つの枠の下に extras の行を足す） */}
           {extras.length > 0 && (

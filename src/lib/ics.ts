@@ -8,6 +8,8 @@
 //   dates    → 日付ごとに個別の予定
 //   biweekly（anchor なし）・unknown は書き出さない。
 // 1回目（DTSTART）は「明日以降、かつ from 以降」で最初の収集日（従来も翌日以降の最初の該当曜日だった）。
+// 休止期間（年末年始。2026-12-09 追加）: 繰り返しの予定は、期間内の回を EXDATE で除く。1回目も期間内なら飛ばす。
+// dates（日付の一覧）は公式の日付なので、期間内でもそのまま書き出す（isCollectionDay と同じ規則）。
 //
 // 時刻は日本時間 8:00〜9:00。以前は UTC（…Z）で書いていたが、8:00 JST は UTC では前日 23:00 になり、
 // 「第2金曜」のような曜日つきの規則が UTC の曜日（木曜）で展開されて1日ずれるため、
@@ -19,9 +21,12 @@ import {
   diffDaysYMD,
   getDatedExtras,
   isCollectionDay,
+  isInPause,
   isScheduleDeterminable,
   jstToday,
+  nextCollectionOnOrAfter,
   parseISODate,
+  type PausePeriod,
   type YMD,
 } from "./garbageSchedule";
 
@@ -67,13 +72,16 @@ export function rruleFor(parsed: ParsedSchedule): string | null {
   }
 }
 
-/** start 以降で最初の収集日（maxDays 日先まで探す） */
-function firstCollectionOnOrAfter(parsed: ParsedSchedule, start: YMD, maxDays = 400): YMD | null {
-  for (let i = 0; i <= maxDays; i++) {
-    const day = addDaysYMD(start, i);
-    if (isCollectionDay(parsed, day)) return day;
+/** 繰り返しの予定のうち、休止期間に当たる回（first 以降。EXDATE に書く日） */
+function pausedOccurrences(parsed: ParsedSchedule, first: YMD, pause: PausePeriod | null | undefined): YMD[] {
+  const to = parseISODate(pause?.to);
+  if (!pause || !to) return [];
+  const out: YMD[] = [];
+  for (let day = first; diffDaysYMD(to, day) >= 0; day = addDaysYMD(day, 1)) {
+    // 休止期間を考えない規則で収集日になる日のうち、期間内のもの
+    if (isInPause(day, pause) && isCollectionDay(parsed, day)) out.push(day);
   }
-  return null;
+  return out;
 }
 
 /** 書き出しの起点（明日、from が後ならその日） */
@@ -89,10 +97,11 @@ export function buildEvents(
   summary: string,
   description: string,
   today: YMD,
+  pause?: PausePeriod | null,
 ): string[] {
   if (!parsed || !isScheduleDeterminable(parsed)) return [];
   const start = startDate(parsed, today);
-  const vevent = (day: YMD, rrule: string | null) =>
+  const vevent = (day: YMD, rrule: string | null, exdates: YMD[] = []) =>
     [
       "BEGIN:VEVENT",
       `SUMMARY:${summary}`,
@@ -100,6 +109,8 @@ export function buildEvents(
       `DTEND;TZID=Asia/Tokyo:${icsLocal(day, 9)}`,
       `DESCRIPTION:${description}`,
       ...(rrule ? [`RRULE:${rrule}`] : []),
+      // 休止期間（年末年始）に当たる回を除く。時刻は DTSTART と同じ日本時間 8:00
+      ...(exdates.length > 0 ? [`EXDATE;TZID=Asia/Tokyo:${exdates.map((d) => icsLocal(d, 8)).join(",")}`] : []),
       "END:VEVENT",
     ].join("\r\n");
 
@@ -113,13 +124,19 @@ export function buildEvents(
 
   const rrule = rruleFor(parsed);
   if (!rrule) return [];
-  const maxDays = parsed.type === "cycle" ? parsed.interval : 400;
-  const first = firstCollectionOnOrAfter(parsed, start, maxDays);
-  return first ? [vevent(first, rrule)] : [];
+  // 1回目は休止期間を飛ばした最初の収集日。周期は anchor・曜日で決まるので、1回目を後ろへずらしても規則は変わらない
+  const first = nextCollectionOnOrAfter(parsed, start, pause, 400);
+  return first ? [vevent(first, rrule, pausedOccurrences(parsed, first, pause))] : [];
 }
 
 /** エリアの .ics 全文 */
-export function buildIcs(wardName: string, areaName: string, schedule: AreaSchedule, now: number = Date.now()): string {
+export function buildIcs(
+  wardName: string,
+  areaName: string,
+  schedule: AreaSchedule,
+  now: number = Date.now(),
+  pause?: PausePeriod | null,
+): string {
   const today = jstToday(now);
   const events: string[] = [];
   // 種別名は labels 優先（千葉市の plastic=古紙・布類 等）。labels 無しの区市は従来と同一
@@ -135,7 +152,7 @@ export function buildIcs(wardName: string, areaName: string, schedule: AreaSched
 
   for (const { label, value, parsed } of entries) {
     events.push(
-      ...buildEvents(parsed, `${label}（${areaName}）`, `${wardName} ${areaName}の${label}\\n収集日: ${value}`, today),
+      ...buildEvents(parsed, `${label}（${areaName}）`, `${wardName} ${areaName}の${label}\\n収集日: ${value}`, today, pause),
     );
   }
 

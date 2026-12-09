@@ -2,7 +2,15 @@
 
 import { useState, useMemo, useSyncExternalStore } from "react";
 import type { AreaSchedule, ParsedSchedule } from "@/lib/data";
-import { formatISODate, getDatedExtras, isCollectionDay, jstToday, parseISODate } from "@/lib/garbageSchedule";
+import {
+  formatISODate,
+  getDatedExtras,
+  isCollectionDay,
+  jstToday,
+  parseISODate,
+  type PausePeriod,
+} from "@/lib/garbageSchedule";
+import { effectivePause, isHiddenPauseDay, pauseRangeText, type YearEndInfo } from "@/lib/yearEnd";
 
 type Props = {
   wardName: string;
@@ -10,6 +18,8 @@ type Props = {
   schedule: AreaSchedule;
   /** ビルド時（静的HTMLを作った日）の日本時間の日付 "YYYY-MM-DD"。初回の描画をサーバーとそろえるために使う */
   builtOn?: string;
+  /** 年末年始の休止期間（2026-12-09）。期間の日は決まりから出る品目を載せず「休み」と出す */
+  yearEnd?: YearEndInfo | null;
 };
 
 type GarbageEvent = { label: string; color: string; bg: string };
@@ -62,12 +72,17 @@ function splitBadgeLabel(label: string): string[] {
  * 判定は garbageSchedule.ts の isCollectionDay()（今日/明日・ics と同じ規則）。
  * 起点日の無い隔週・unknown は判定しないので何も出ない（以前は隔週を「第1・3週」とみなしていた＝推測なのでやめた）。
  */
-function getCollectionDates(parsed: ParsedSchedule | undefined, year: number, month: number): number[] {
+function getCollectionDates(
+  parsed: ParsedSchedule | undefined,
+  year: number,
+  month: number,
+  pause: PausePeriod | null,
+): number[] {
   if (!parsed) return [];
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const dates: number[] = [];
   for (let d = 1; d <= daysInMonth; d++) {
-    if (isCollectionDay(parsed, { y: year, m: month, d })) dates.push(d);
+    if (isCollectionDay(parsed, { y: year, m: month, d }, pause)) dates.push(d);
   }
   return dates;
 }
@@ -75,7 +90,7 @@ function getCollectionDates(parsed: ParsedSchedule | undefined, year: number, mo
 /** 日付は外から通知されないので購読は空（useSyncExternalStore 用） */
 const subscribeNothing = () => () => {};
 
-export default function GarbageCalendar({ wardName, areaName, schedule, builtOn }: Props) {
+export default function GarbageCalendar({ wardName, areaName, schedule, builtOn, yearEnd }: Props) {
   // 「今日」は日本時間（今日/明日の枠と同じ基準）。
   // 静的HTMLはビルド日の月で描かれているので、ハイドレーション中はビルド日（builtOn）を使ってサーバーとそろえ、
   // その後はブラウザの日本時間の今日に切り替わる（以前はビルド日の「今日」の印が残ることがあった）。
@@ -91,12 +106,15 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn 
   const year = today.y + Math.floor(shifted / 12);
   const month = (((shifted % 12) + 12) % 12) + 1;
 
+  // 年末年始の休止期間（使ってよいと確かめた区市だけ）。期間の日は、決まりから出る品目を載せない（dates の品目は載せる）
+  const pause = effectivePause(yearEnd);
+
   const calendarData = useMemo(() => {
     const map: Record<number, GarbageEvent[]> = {};
     for (const { key, label: _label, color, bg } of getGarbageTypes(schedule)) {
       const parsed = schedule[`${key}_parsed` as keyof AreaSchedule] as ParsedSchedule | undefined;
       if (!parsed) continue;
-      const dates = getCollectionDates(parsed, year, month);
+      const dates = getCollectionDates(parsed, year, month, pause);
       for (const d of dates) {
         if (!map[d]) map[d] = [];
         map[d].push({ label: _label, color, bg });
@@ -104,13 +122,16 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn 
     }
     // 追加の品目（extras）。5つの枠の後ろに同じ規則（isCollectionDay）で載せる
     for (const { label, color, bg, parsed } of getExtraTypes(schedule)) {
-      for (const d of getCollectionDates(parsed, year, month)) {
+      for (const d of getCollectionDates(parsed, year, month, pause)) {
         if (!map[d]) map[d] = [];
         map[d].push({ label, color, bg });
       }
     }
     return map;
-  }, [year, month, schedule]);
+  }, [year, month, schedule, pause]);
+
+  /** この月のうち休止期間の日 */
+  const isPauseDay = (d: number) => isHiddenPauseDay(yearEnd, { y: year, m: month, d });
 
   const firstDow = new Date(year, month - 1, 1).getDay(); // 0=Sun
   const daysInMonth = new Date(year, month, 0).getDate();
@@ -151,6 +172,7 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn 
                 "cal-cell",
                 !d ? "empty" : "",
                 d && isToday(d) ? "today" : "",
+                d && isPauseDay(d) ? "cal-pause-day" : "",
                 col === 5 ? "sat" : col === 6 ? "sun" : "",
               ].join(" ")}
             >
@@ -158,6 +180,9 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn 
                 <>
                   <span className="cal-day">{d}</span>
                   <div className="cal-events">
+                    {isPauseDay(d) && events.length === 0 && (
+                      <span className="cal-badge cal-pause-badge">休み</span>
+                    )}
                     {events.flatMap((ev, j) =>
                       splitBadgeLabel(ev.label).map((part, k) => (
                         <span key={`${j}-${k}`} className="cal-badge" style={{ background: ev.bg, color: ev.color }}>
@@ -187,6 +212,15 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn 
             <span style={{ fontSize: ".8rem", color: "var(--gray-600)" }}>{label}</span>
           </span>
         ))}
+        {/* 休止期間（年末年始）がこの月にあるときだけ */}
+        {yearEnd?.pause && cells.some((d) => d !== null && isPauseDay(d)) && (
+          <span className="cal-legend-item">
+            <span className="cal-legend-badge" style={{ background: "#6b7280", color: "#fff" }}>休み</span>
+            <span style={{ fontSize: ".8rem", color: "var(--gray-600)" }}>
+              年末年始の休止期間（{pauseRangeText(yearEnd.pause)}）
+            </span>
+          </span>
+        )}
       </div>
     </div>
   );
