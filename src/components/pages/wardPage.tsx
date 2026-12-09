@@ -310,6 +310,7 @@ export function createWardPage(pref: PrefSlug) {
             infoUrl={info.info_url}
             oversizedUrl={info.oversized_url}
             dataChecked={info.data_checked}
+            sourceCredit={info.source_credit}
           />
         </div>
       </>

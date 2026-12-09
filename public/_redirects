@@ -8,3 +8,6 @@
 /kanagawa/*  /Kanagawa/:splat  301
 /chiba/*     /Chiba/:splat     301
 /saitama/*   /Saitama/:splat   301
+/hokkaido/*  /Hokkaido/:splat  301
+/hyogo/*     /Hyogo/:splat     301
+/nara/*      /Nara/:splat      301

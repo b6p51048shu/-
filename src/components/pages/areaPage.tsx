@@ -373,6 +373,7 @@ export function createAreaPage(pref: PrefSlug) {
             infoUrl={wardInfo?.info_url}
             oversizedUrl={wardInfo?.oversized_url}
             dataChecked={wardInfo?.data_checked}
+            sourceCredit={wardInfo?.source_credit}
           />
 
           {/* 同じ区の近隣エリア（内部リンク） */}

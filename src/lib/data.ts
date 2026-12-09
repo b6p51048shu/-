@@ -131,6 +131,11 @@ export type WardInfo = {
   oversized_detail?: OversizedDetail;
   /** データ整備・最終確認時期（E-E-A-T表示用。例: "2026年7月"） */
   data_checked?: string;
+  /**
+   * 出典と加工したことの表示（1文）。出典の表示が利用の条件の区市（CC BY・政府標準利用規約と同型）だけにある。
+   * エリアページと区市ページの出典の欄（SourceNote）に出す（2026-12-09）
+   */
+  source_credit?: string;
 };
 
 /** 県スラッグ → { 地域グループ名 → 区市名リスト }（例: Tokyo → { "23区": [...], "多摩地区": [...] }） */

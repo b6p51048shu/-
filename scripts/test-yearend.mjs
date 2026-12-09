@@ -298,5 +298,46 @@ check("実データ 三鷹市 井の頭: 12/30(水) は品目なし", labelsOn(m
 // 台東区は導いていない（開始日しか書かれていない）
 check("実データ 台東区: 休止期間なし", nenmatsu.wards.Taito.pause, null);
 
+// ── 13. 実データ: 地区別カレンダーで確かめた休止期間（府中・稲城）と、第1波の区市（2026-12-09）──
+const more = {
+  Fuchu: ["2026-12-31", "2027-01-03"],
+  Inagi: ["2026-12-31", "2027-01-03"],
+  "Kobe-Chuo": ["2027-01-01", "2027-01-03"],
+  "Kobe-Hyogo": ["2027-01-01", "2027-01-03"],
+  "Sapporo-Higashi": ["2026-12-30", "2027-01-03"],
+};
+for (const [slug, [from, to]] of Object.entries(more)) {
+  const w = nenmatsu.wards[slug];
+  check(`実データ ${slug}: 休止期間は ${from}〜${to}`, w.pause, { from, to });
+  check(`実データ ${slug}: 機械の確かめの食い違いなし`, findPauseConflicts(w, nenmatsu.season), []);
+  check(`実データ ${slug}: 休止期間による非表示の対象`, isPauseUsable(slug, w, nenmatsu.season), true);
+}
+check("実データ 府中市: published", nenmatsu.wards.Fuchu.status, "published");
+check("実データ 蕨市: PAUSE_EXCLUDED なので帯だけ", isPauseUsable("Warabi", nenmatsu.wards.Warabi, nenmatsu.season), false);
+// 府中市 分梅町、四谷（A3。燃やすごみ 火・金。12/27(日) に臨時の収集）
+const fuchuA3 = realArea("Fuchu", "Funumemachi-Yotsuya");
+check("実データ 府中市 分梅町: 12/27(日) は臨時の収集が出る（dates）", labelsOn(fuchuA3, "2026-12-27").length > 0, true);
+check("実データ 府中市 分梅町: 12/29(火) は燃やすごみが出る", labelsOn(fuchuA3, "2026-12-29").includes("燃やすごみ"), true);
+check("実データ 府中市 分梅町: 1/1(金) は品目なし", labelsOn(fuchuA3, "2027-01-01"), []);
+check("実データ 府中市 分梅町: 休止期間なしなら 1/1(金) は燃やすごみ（従来の表示）", getGarbageLabelsOnDate(fuchuA3.area, D("2027-01-01")).includes("燃やすごみ"), true);
+// 府中市 朝日町ほか（B4。燃やすごみ 月・木）
+const fuchuB4 = realArea("Fuchu", "Asahimachi-Sakaemachi1-2-Shinmachi2-3-Tamamachi");
+check("実データ 府中市 朝日町: 12/31(木) は品目なし", labelsOn(fuchuB4, "2026-12-31"), []);
+check("実データ 府中市 朝日町: 1/4(月) は燃やすごみが出る", labelsOn(fuchuB4, "2027-01-04").includes("燃やすごみ"), true);
+// 稲城市 大丸（燃えるごみ 月・木）
+const inagiD = realArea("Inagi", "Daimaru");
+check("実データ 稲城市 大丸: 12/31(木) は品目なし", labelsOn(inagiD, "2026-12-31"), []);
+check("実データ 稲城市 大丸: 1/4(月) は燃えるごみが出る", labelsOn(inagiD, "2027-01-04").includes("燃えるごみ"), true);
+// 神戸市中央区 相生町1丁目（燃えるごみ 火・金）
+const kobeA = realArea("Kobe-Chuo", "Aioichou-1");
+check("実データ 神戸市中央区 相生町1丁目: 12/29(火) は出る", labelsOn(kobeA, "2026-12-29").length > 0, true);
+check("実データ 神戸市中央区 相生町1丁目: 1/1(金) は品目なし", labelsOn(kobeA, "2027-01-01"), []);
+check("実データ 神戸市中央区 相生町1丁目: 1/5(火) は出る", labelsOn(kobeA, "2027-01-05").length > 0, true);
+// 札幌市東区 伏古（燃やせるごみ 月・木）
+const sapporoF = realArea("Sapporo-Higashi", "Fukuko1jou10jouno-1to5");
+check("実データ 札幌市東区 伏古: 12/28(月) は出る", labelsOn(sapporoF, "2026-12-28").length > 0, true);
+check("実データ 札幌市東区 伏古: 12/31(木) は品目なし", labelsOn(sapporoF, "2026-12-31"), []);
+check("実データ 札幌市東区 伏古: 1/4(月) は出る", labelsOn(sapporoF, "2027-01-04").length > 0, true);
+
 console.log(`\n結果: ${passed} 件 OK、${failed} 件 NG`);
 process.exit(failed > 0 ? 1 : 0);

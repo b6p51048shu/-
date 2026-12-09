@@ -5,7 +5,8 @@
 //   node scripts/add-pref.mjs --check        … 全県の状態を表示するだけ（何も書き換えない）
 //
 // やること（何度実行しても同じ結果になる。すでにあるものは書き換えない）:
-//   1. src/lib/prefs.ts の PREFS に { Hyogo: "兵庫県" } を足す（末尾に追加）
+//   1. src/lib/prefs.ts の PREFS に { Hyogo: "兵庫県" } を足す。位置は従来の4県（東京・神奈川・埼玉・千葉）のあと、
+//      都道府県コード（prefs.ts の PREF_CODES）の順（2026-12-09。足した順にしない）。PREF_CODES に無い slug は足さない
 //   2. public/_redirects に小文字の県slugからの転送（/hyogo/*  /Hyogo/:splat  301）を足す
 //   3. src/app/<Slug>/ に Kanagawa と同じ薄いラッパー一式を作る。ただし**データに合わせて**作る:
 //        - 県トップ・区市・エリア … public/data/ward-slug-index.json にその県の区市が1つ以上あるとき
@@ -60,6 +61,26 @@ function readPrefs() {
   return prefs;
 }
 
+/** prefs.ts の PREF_CODES から { slug: 都道府県コード } を読む */
+function readPrefCodes() {
+  const src = readText(PREFS_TS);
+  const block = src.match(/export const PREF_CODES[^=]*= \{([\s\S]*?)\};/);
+  if (!block) throw new Error("prefs.ts に `export const PREF_CODES ... = { ... };` が見つかりません");
+  const codes = {};
+  for (const m of block[1].matchAll(/^\s*([A-Za-z]+):\s*(\d+),?\s*$/gm)) codes[m[1]] = Number(m[2]);
+  return codes;
+}
+
+/** 従来の4県（PREFS の先頭。並びを変えない） */
+const LEGACY_PREFS = ["Tokyo", "Kanagawa", "Saitama", "Chiba"];
+
+/** PREFS のあるべき並び（従来の4県のあと、都道府県コードの順） */
+function expectedPrefOrder(slugs, codes) {
+  const legacy = LEGACY_PREFS.filter((s) => slugs.includes(s));
+  const rest = slugs.filter((s) => !LEGACY_PREFS.includes(s)).sort((a, b) => (codes[a] ?? 1e9) - (codes[b] ?? 1e9));
+  return [...legacy, ...rest];
+}
+
 /** データにある県ごとの区市数・粗大ごみ詳細の区市数 */
 function dataStats() {
   const slugIndex = JSON.parse(readFileSync(join(DATA_DIR, "ward-slug-index.json"), "utf-8"));
@@ -86,13 +107,16 @@ function addToPrefs(slug, name) {
     console.log(`  prefs.ts: ${slug}（${name}）は登録済み`);
     return;
   }
+  const codes = readPrefCodes();
+  if (codes[slug] === undefined) throw new Error(`${slug} は prefs.ts の PREF_CODES に無い slug です（綴りを PREF_CODES に合わせてください）`);
   const eol = eolOf(src);
-  const next = src.replace(/(export const PREFS = \{[\s\S]*?)(\} as const;)/, (_, body, end) => {
-    const trimmed = body.endsWith(eol) ? body : body + eol;
-    return `${trimmed}  ${slug}: "${name}",${eol}${end}`;
-  });
+  // 従来の4県のあと、都道府県コードの順の位置に入れる（PREFS 全体を並べ直して書く）
+  const entries = { ...prefs, [slug]: name };
+  const order = expectedPrefOrder(Object.keys(entries), codes);
+  const body = order.map((s) => `  ${s}: "${entries[s]}",`).join(eol);
+  const next = src.replace(/export const PREFS = \{[\s\S]*?\} as const;/, `export const PREFS = {${eol}${body}${eol}} as const;`);
   writeFileSync(PREFS_TS, next, "utf-8");
-  console.log(`  prefs.ts: ${slug}: "${name}" を追加`);
+  console.log(`  prefs.ts: ${slug}: "${name}" を追加（並び: ${order.join(", ")}）`);
 }
 
 function addRedirect(slug) {
@@ -155,6 +179,19 @@ function check() {
         fatal++;
       }
     }
+  }
+  // PREFS の並び（従来の4県のあと、都道府県コードの順）
+  const codes = readPrefCodes();
+  for (const s of Object.keys(prefs)) {
+    if (codes[s] === undefined) {
+      console.log(`  ⚠ prefs.ts の ${s} が PREF_CODES に無い（並びが決まりません）`);
+      warn++;
+    }
+  }
+  const order = expectedPrefOrder(Object.keys(prefs), codes);
+  if (order.join(",") !== Object.keys(prefs).join(",")) {
+    console.log(`  ⚠ prefs.ts の PREFS の並びが決まった順ではない（期待: ${order.join(", ")}）`);
+    warn++;
   }
   for (const pref of Object.keys(stats)) {
     if (!prefs[pref]) {
