@@ -4,7 +4,7 @@
 
 import RecommerceAd from "@/components/RecommerceAd";
 import type { Metadata } from "next";
-import { getWardBySlug, garbageLabel, GARBAGE_KEYS } from "@/lib/data";
+import { getWardBySlug, garbageLabel, GARBAGE_DEFAULT_LABELS, GARBAGE_KEYS } from "@/lib/data";
 import type { AreaSchedule, GarbageKey } from "@/lib/data";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { getCurrentYearJST } from "@/lib/date";
@@ -65,11 +65,15 @@ export function createWardPage(pref: PrefSlug) {
     // ごみ種別の列挙は labels 優先（区市内の全地域で labels は共通）。
     // labels が無い/デフォルトと同名の区市は従来と同一文字列（東京側の出力不変を保証）。
     const labels = info.areas[0]?.labels;
-    const kindList = [
-      labels?.burnable ?? "燃やすごみ",
-      labels?.recyclable ?? "資源",
-      labels?.plastic ?? "プラスチック",
-    ];
+    // 挙げる品目: 燃やすごみ・資源・プラスチックの順に、データに値のあるものだけ。足りない分は値のあるほかの品目
+    // （燃やさないごみ・ペットボトル）で3つまで補う（2026-12-09。プラスチックの区分が無い区市で「…プラスチックの収集曜日」と
+    // 出していた）。3つとも値がある区市は従来と同じ文。収集日が1つも無い区市（八王子・青梅など）は従来の文のまま
+    const used = new Set(usedGarbageKeys(info.areas));
+    const DESC_KEYS: GarbageKey[] = ["burnable", "recyclable", "plastic", "unburnable", "pet"];
+    const DESC_DEFAULTS: Partial<Record<GarbageKey, string>> = { recyclable: "資源" };
+    const descLabel = (k: GarbageKey) => labels?.[k] ?? DESC_DEFAULTS[k] ?? GARBAGE_DEFAULT_LABELS[k];
+    const presentKeys = DESC_KEYS.filter((k) => used.has(k)).slice(0, 3);
+    const kindList = (presentKeys.length > 0 ? presentKeys : DESC_KEYS.slice(0, 3)).map(descLabel);
     const kinds =
       kindList.join("・") === "燃やすごみ・資源・プラスチック"
         ? "燃やすごみ・資源・プラスチック"

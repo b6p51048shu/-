@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
+import { prefsWithData } from "@/lib/data";
+import { coveredPrefSlugs, prefFullNameList } from "@/lib/prefs";
 
 export const metadata: Metadata = {
   title: "運営者情報",
@@ -58,9 +60,8 @@ export default function AboutPage() {
 
           <h2>サイトの目的</h2>
           <p>
-            「今日、何ゴミの日だっけ？」をなくすこと。ゴミの日.comは、東京都（23区・多摩地区）の
-            ごみ収集日と分別ルールを、地域を選ぶだけですぐ確認できるようにした無料サービスです。
-            引っ越したばかりの方、忙しい毎日を送る方が、ゴミ出しで困らない暮らしをサポートします。
+            {/* 対象の県は収録している県から作る（2026-12-09。以前は「東京都（23区・多摩地区）の」）。1つの文字列にして段落の文字の塊を1つに保つ */}
+            {`「今日、何ゴミの日だっけ？」をなくすこと。ゴミの日.comは、${prefFullNameList(coveredPrefSlugs(prefsWithData()))}のごみ収集日と分別ルールを、地域を選ぶだけですぐ確認できるようにした無料サービスです。引っ越したばかりの方、忙しい毎日を送る方が、ゴミ出しで困らない暮らしをサポートします。`}
           </p>
 
           <h2>掲載データについて</h2>

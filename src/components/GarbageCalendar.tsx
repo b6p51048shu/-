@@ -10,7 +10,7 @@ import {
   parseISODate,
   type PausePeriod,
 } from "@/lib/garbageSchedule";
-import { effectivePause, isHiddenPauseDay, pauseRangeText, type YearEndInfo } from "@/lib/yearEnd";
+import { effectivePause, isCautionDay, isHiddenPauseDay, pauseRangeText, type YearEndInfo } from "@/lib/yearEnd";
 
 type Props = {
   wardName: string;
@@ -18,7 +18,10 @@ type Props = {
   schedule: AreaSchedule;
   /** ビルド時（静的HTMLを作った日）の日本時間の日付 "YYYY-MM-DD"。初回の描画をサーバーとそろえるために使う */
   builtOn?: string;
-  /** 年末年始の休止期間（2026-12-09）。期間の日は決まりから出る品目を載せず「休み」と出す */
+  /**
+   * 年末年始の休止期間（2026-12-09）。期間の日は決まりから出る品目を載せず「休み」と出す。
+   * 要確認の日（yearEnd.caution）は品目の札を残したまま「要確認」の札を付け、凡例に期間を出す
+   */
   yearEnd?: YearEndInfo | null;
 };
 
@@ -132,6 +135,8 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn,
 
   /** この月のうち休止期間の日 */
   const isPauseDay = (d: number) => isHiddenPauseDay(yearEnd, { y: year, m: month, d });
+  /** この月のうち要確認の日（年末年始に通常と違うかもしれない日。休止期間の日は除く） */
+  const isCautionCell = (d: number) => isCautionDay(yearEnd, { y: year, m: month, d });
 
   const firstDow = new Date(year, month - 1, 1).getDay(); // 0=Sun
   const daysInMonth = new Date(year, month, 0).getDate();
@@ -173,6 +178,7 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn,
                 !d ? "empty" : "",
                 d && isToday(d) ? "today" : "",
                 d && isPauseDay(d) ? "cal-pause-day" : "",
+                d && isCautionCell(d) ? "cal-caution-day" : "",
                 col === 5 ? "sat" : col === 6 ? "sun" : "",
               ].join(" ")}
             >
@@ -183,6 +189,7 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn,
                     {isPauseDay(d) && events.length === 0 && (
                       <span className="cal-badge cal-pause-badge">休み</span>
                     )}
+                    {isCautionCell(d) && <span className="cal-badge cal-caution-badge">要確認</span>}
                     {events.flatMap((ev, j) =>
                       splitBadgeLabel(ev.label).map((part, k) => (
                         <span key={`${j}-${k}`} className="cal-badge" style={{ background: ev.bg, color: ev.color }}>
@@ -218,6 +225,15 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn,
             <span className="cal-legend-badge" style={{ background: "#6b7280", color: "#fff" }}>休み</span>
             <span style={{ fontSize: ".8rem", color: "var(--gray-600)" }}>
               年末年始の休止期間（{pauseRangeText(yearEnd.pause)}）
+            </span>
+          </span>
+        )}
+        {/* 要確認の期間（年末年始）がこの月にあるときだけ。期間・曜日はデータから */}
+        {yearEnd?.caution && cells.some((d) => d !== null && isCautionCell(d)) && (
+          <span className="cal-legend-item cal-legend-caution">
+            <span className="cal-legend-badge cal-caution-badge">要確認</span>
+            <span style={{ fontSize: ".8rem", color: "var(--gray-600)" }}>
+              年末年始（{pauseRangeText(yearEnd.caution)}）は通常と異なる場合があります。公式のお知らせで確認してください
             </span>
           </span>
         )}

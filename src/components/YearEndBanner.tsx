@@ -7,10 +7,18 @@
 // - 休止期間を使ってよい区市: 休止期間の始まりの14日前から終わりの日まで、休止期間の日付を出す
 // - それ以外（休止期間のデータが無い・外した・未確認・新しい自治体）: 12/20〜1/5 に、日付を書かずに公式の確認を案内する
 // 日付・年はデータ（YearEndInfo）から出す。休みの日付を推測で書かない。
+// 休止期間の日付を出す帯で、公式に「通常と違う」期間（irregular）がある区市は、そのあとに「12/29(火)〜12/31(木) は通常と異なります。」を足す。
 
 import { useSyncExternalStore } from "react";
 import { jstToday } from "@/lib/garbageSchedule";
-import { bannerKindOn, fmtYmdJaIso, pauseRangeText, type BannerKind, type YearEndInfo } from "@/lib/yearEnd";
+import {
+  bannerCautionText,
+  bannerKindOn,
+  fmtYmdJaIso,
+  pauseRangeText,
+  type BannerKind,
+  type YearEndInfo,
+} from "@/lib/yearEnd";
 
 /** 日付は外から通知されないので購読は空（useSyncExternalStore 用） */
 const subscribeNothing = () => () => {};
@@ -31,7 +39,7 @@ export default function YearEndBanner({ info }: { info: YearEndInfo }) {
     <div className="yearend-banner" role="note">
       <p className="yearend-banner-title">
         {kind === "pause" && info.pause
-          ? `📢 ${info.wardName}のごみ収集は、${pauseRangeText(info.pause)} がお休みです。`
+          ? `📢 ${info.wardName}のごみ収集は、${pauseRangeText(info.pause)} がお休みです。${bannerCautionText(info) ?? ""}`
           : "📢 年末年始は収集日が変わることがあります。公式のお知らせを確認してください。"}
       </p>
       <p className="yearend-banner-links">

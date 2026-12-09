@@ -462,6 +462,15 @@ a:hover { text-decoration: underline; }
 .cal-cell.cal-pause-day { background: #f3f4f6; }
 .cal-badge.cal-pause-badge { background: #6b7280; color: #fff; }
 .cal-pause-note { margin: .75rem 0 0; font-size: .8rem; color: var(--gray-600); text-align: center; line-height: 1.6; }
+/* 年末年始の要確認の日（2026-12-09）: 品目は残し、確かめが要る日だと分かる印を付ける */
+.today-caution { margin: .6rem 0 0; font-size: .85rem; color: #92400e; line-height: 1.7; overflow-wrap: anywhere; }
+.today-caution-text { display: block; font-weight: 700; }
+.today-caution-note { display: block; color: var(--gray-700, #374151); }
+.cal-cell.cal-caution-day { background: #fffbeb; }
+.cal-badge.cal-caution-badge, .cal-legend-badge.cal-caution-badge { background: #fff; color: #b45309; border: 1px dashed #d97706; }
+.cal-legend-item.cal-legend-caution { max-width: 100%; align-items: flex-start; }
+.cal-legend-item.cal-legend-caution > .cal-legend-badge { white-space: nowrap; flex-shrink: 0; }
+.cal-legend-item.cal-legend-caution > span:last-child { overflow-wrap: anywhere; line-height: 1.5; }
 
 /* ── Ward Grid ── */
 .ward-grid {

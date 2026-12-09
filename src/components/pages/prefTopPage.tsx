@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { regionIndex } from "@/lib/data";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { getCurrentYearJST } from "@/lib/date";
-import { PREFS } from "@/lib/prefs";
+import { municipalityKindLabel, PREFS } from "@/lib/prefs";
 import type { PrefSlug } from "@/lib/prefs";
 import wardIndexRaw from "../../../public/data/ward-index.json";
 
@@ -18,33 +18,41 @@ type WardIndexEntry = {
 };
 const wardIndex = wardIndexRaw as unknown as Record<string, WardIndexEntry>;
 
+/** 県の区市のグループ（region-index の県キー配下。ward-index にある区市だけ） */
+function prefGroupEntries(pref: PrefSlug) {
+  const groups = regionIndex[pref] ?? {};
+  return Object.entries(groups)
+    .map(([groupName, wardNames]) => ({
+      groupName,
+      wards: wardNames.filter((w) => wardIndex[w]),
+    }))
+    .filter((g) => g.wards.length > 0);
+}
+
 export function createPrefTopPage(pref: PrefSlug) {
   const name = PREFS[pref];
+  // 「市区一覧」の呼び方: 町・村の区市がある県は「市区町村」（2026-12-09。例: 奈良県は斑鳩町、東京都は瑞穂町など）。
+  // title は変えない（「市区一覧」のまま。変えるかどうかは持ち主の判断）
+  const kind = municipalityKindLabel(prefGroupEntries(pref).flatMap((g) => g.wards));
 
   function generateMetadata(): Metadata {
     const year = getCurrentYearJST();
     return {
       title: `${name}のごみ収集日カレンダー【${year}年】市区一覧`,
-      description: `${name}のごみ収集日カレンダー。市区を選ぶと、地域ごとの燃やすごみ・資源・プラスチックの収集曜日を確認できます。`,
+      description: `${name}のごみ収集日カレンダー。${kind}を選ぶと、地域ごとの燃やすごみ・資源・プラスチックの収集曜日を確認できます。`,
       alternates: {
         canonical: `/${pref}/`,
       },
       openGraph: {
         title: `${name}のごみ収集日カレンダー | ゴミの日.com`,
-        description: `${name}のごみ収集日を市区・地域別に検索。`,
+        description: `${name}のごみ収集日を${kind}・地域別に検索。`,
       },
     };
   }
 
   function Page() {
     // region-index の県キー配下のグループ（例: Tokyo → { "23区": [...], "多摩地区": [...] }）
-    const groups = regionIndex[pref] ?? {};
-    const groupEntries = Object.entries(groups)
-      .map(([groupName, wardNames]) => ({
-        groupName,
-        wards: wardNames.filter((w) => wardIndex[w]),
-      }))
-      .filter((g) => g.wards.length > 0);
+    const groupEntries = prefGroupEntries(pref);
 
     const breadcrumbLd = breadcrumbJsonLd([
       { name: "ホーム", path: "/" },
@@ -65,7 +73,9 @@ export function createPrefTopPage(pref: PrefSlug) {
 
           <h1 className="section-title">{name}のごみ収集日カレンダー</h1>
           <p style={{ color: "var(--gray-600)", marginBottom: "1.5rem" }}>
-            {name}の市区一覧です。市区を選ぶと、地域ごとのごみ収集スケジュールを確認できます。
+            {/* 区市名のあとは1つの文字列（静的HTMLの文字の塊を従来と同じにするため） */}
+            {name}
+            {`の${kind}一覧です。${kind}を選ぶと、地域ごとのごみ収集スケジュールを確認できます。`}
           </p>
 
           {groupEntries.length === 0 ? (

@@ -35,7 +35,12 @@ export default function WardPageClient({ pref, wardName, wardInfo, wardSlug }: P
           <div className="oversized-notice-body">
             <p className="oversized-notice-title">粗大ごみの出し方</p>
             <p className="oversized-notice-text">
-              {wardName}の粗大ごみは事前の申し込みが必要な場合が多く、収集日カレンダーには表示されません。申し込み方法・手数料・注意点をまとめています。
+              {/* 粗大ごみのページ（/sodaigomi/）がある区市だけ「まとめています」。無い区市は公式サイトへのリンクだけなので、そう書く（2026-12-09）。
+                  静的HTMLの文字の塊を従来と同じにするため、区市名のあとを1つの文字列にしている */}
+              {wardName}
+              {`の粗大ごみは事前の申し込みが必要な場合が多く、収集日カレンダーには表示されません。${
+                wardInfo.oversized_detail ? "申し込み方法・手数料・注意点をまとめています。" : "申し込み方法・手数料は、公式サイトで確認できます。"
+              }`}
             </p>
             {wardInfo.oversized_detail ? (
               <a href={`/${pref}/${wardSlug}/sodaigomi/`} className="oversized-notice-link">

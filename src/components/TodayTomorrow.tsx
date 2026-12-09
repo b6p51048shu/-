@@ -20,30 +20,60 @@ import {
   type YMD,
 } from "@/lib/garbageSchedule";
 import type { AreaSchedule } from "@/lib/data";
-import { effectivePause, fmtYmdJaIso, isHiddenPauseDay, pauseRangeText, type YearEndInfo } from "@/lib/yearEnd";
+import {
+  effectivePause,
+  fmtYmdJaIso,
+  isCautionDay,
+  isHiddenPauseDay,
+  pauseRangeText,
+  type YearEndInfo,
+} from "@/lib/yearEnd";
 
 type Props = {
   schedule: AreaSchedule;
-  /** 年末年始の休止期間（2026-12-09）。休止期間の日は、決まりから出る品目を出さず「休止期間のため収集はありません」と出す */
+  /**
+   * 年末年始の休止期間（2026-12-09）。休止期間の日は、決まりから出る品目を出さず「休止期間のため収集はありません」と出す。
+   * 要確認の日（yearEnd.caution）は、品目はそのまま出し、その下に「年末年始は通常と異なる場合があります。」と公式のお知らせを出す
+   * （品目が無い日も「収集なし」と言い切らず、案内だけを出す）
+   */
   yearEnd?: YearEndInfo | null;
 };
 
 const DAY_NAMES = ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"];
+
+/** 出典（公式のお知らせ）のリンクと確認日。休止期間・要確認の案内で同じ出し方 */
+function SourceLine({ yearEnd }: { yearEnd: YearEndInfo }) {
+  if (!yearEnd.sourceUrl) return null;
+  return (
+    <span className="today-pause-source">
+      出典:{" "}
+      <a href={yearEnd.sourceUrl} target="_blank" rel="noopener noreferrer">
+        {yearEnd.sourceTitle ?? `${yearEnd.wardName}公式サイト`}
+      </a>
+      {yearEnd.checked && `（${fmtYmdJaIso(yearEnd.checked)}確認）`}
+    </span>
+  );
+}
+
+/** 要確認の日の案内（品目の下に出す。irregular のある区市は年末年始データの note も出す） */
+function CautionNote({ yearEnd }: { yearEnd: YearEndInfo }) {
+  return (
+    <p className="today-caution">
+      <span className="today-caution-text">年末年始は通常と異なる場合があります。</span>
+      {yearEnd.cautionExplicit && yearEnd.cautionNote && (
+        <span className="today-caution-note">{yearEnd.cautionNote}</span>
+      )}
+      <SourceLine yearEnd={yearEnd} />
+    </p>
+  );
+}
 
 /** 休止期間のため収集が無い日の文と出典（日付・出典はデータから） */
 function PauseNone({ yearEnd }: { yearEnd: YearEndInfo }) {
   return (
     <span className="today-none today-pause">
       年末年始の休止期間（{pauseRangeText(yearEnd.pause!)}）のため、収集はありません
-      {yearEnd.sourceUrl && (
-        <span className="today-pause-source">
-          出典:{" "}
-          <a href={yearEnd.sourceUrl} target="_blank" rel="noopener noreferrer">
-            {yearEnd.sourceTitle ?? `${yearEnd.wardName}公式サイト`}
-          </a>
-          {yearEnd.checked && `（${fmtYmdJaIso(yearEnd.checked)}確認）`}
-        </span>
-      )}
+      <SourceLine yearEnd={yearEnd} />
     </span>
   );
 }
@@ -91,6 +121,9 @@ export default function TodayTomorrow({ schedule, yearEnd }: Props) {
   const tomorrowItems = getGarbageLabelsOnDate(schedule, tomorrow, pause);
   const noneText = (day: YMD) =>
     yearEnd && isHiddenPauseDay(yearEnd, day) ? <PauseNone yearEnd={yearEnd} /> : <span className="today-none">収集なし</span>;
+  // 要確認の日（年末年始に通常と違うかもしれない日）。品目は消さない
+  const todayCaution = Boolean(yearEnd && isCautionDay(yearEnd, today));
+  const tomorrowCaution = Boolean(yearEnd && isCautionDay(yearEnd, tomorrow));
   const todayName = DAY_NAMES[dayOfWeekYMD(today)];
   const tomorrowName = DAY_NAMES[dayOfWeekYMD(tomorrow)];
 
@@ -103,10 +136,11 @@ export default function TodayTomorrow({ schedule, yearEnd }: Props) {
             todayItems.map((item, i) => (
               <span key={`${i}-${item}`} className="today-badge">✅ {item}</span>
             ))
-          ) : (
+          ) : todayCaution ? null : (
             noneText(today)
           )}
         </div>
+        {todayCaution && yearEnd && <CautionNote yearEnd={yearEnd} />}
       </div>
       <div className="today-section" style={{ borderLeftColor: "#f59e0b" }}>
         <h2>📅 明日（{tomorrowName}）のごみ</h2>
@@ -117,10 +151,11 @@ export default function TodayTomorrow({ schedule, yearEnd }: Props) {
                 ⚠️ {item}
               </span>
             ))
-          ) : (
+          ) : tomorrowCaution ? null : (
             noneText(tomorrow)
           )}
         </div>
+        {tomorrowCaution && yearEnd && <CautionNote yearEnd={yearEnd} />}
       </div>
     </>
   );

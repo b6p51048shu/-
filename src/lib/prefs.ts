@@ -125,3 +125,31 @@ export function prefGroupLabel(slugs: PrefSlug[]): string {
     .map((k) => `${count[k]}${k}`)
     .join("");
 }
+
+// ─────────────────────────────────────────────
+// 収録している県から作る文（2026-12-09）
+// 「東京都ごみ収集日カレンダー」「東京都（23区・多摩地区）の」のような東京だけだった頃の文を、
+// 収録している県（区市データが1つ以上ある県）から作る。どの県を収録しているかは呼び出し側が
+// data.ts の prefsWithData() で渡す（このファイルはデータを読まない）。
+// ─────────────────────────────────────────────
+
+/** 収録している県（区市データのある県）を表示の順に並べる */
+export function coveredPrefSlugs(withData: Iterable<string>): PrefSlug[] {
+  const set = new Set(withData);
+  return PREF_DISPLAY_ORDER.filter((p) => set.has(p));
+}
+
+/** 短い県名の並び（例: 「東京・神奈川・千葉・埼玉・北海道・兵庫・奈良」） */
+export function prefShortNameList(slugs: PrefSlug[]): string {
+  return slugs.map((s) => prefShortName(s)).join("・");
+}
+
+/** 県名の並び。東京は「東京都（23区・多摩地区）」（例: 「東京都（23区・多摩地区）・神奈川県・千葉県」） */
+export function prefFullNameList(slugs: PrefSlug[]): string {
+  return slugs.map((s) => (s === "Tokyo" ? `${PREFS[s]}（23区・多摩地区）` : PREFS[s])).join("・");
+}
+
+/** 区市の名前の並びに町・村があれば「市区町村」、無ければ「市区」（県トップの「市区一覧」の呼び方） */
+export function municipalityKindLabel(wardNames: string[]): "市区町村" | "市区" {
+  return wardNames.some((n) => /[町村]$/.test(n)) ? "市区町村" : "市区";
+}

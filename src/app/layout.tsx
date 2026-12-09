@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 import { siteChrome } from "@/lib/i18n";
+import { municipalityCount, prefsWithData } from "@/lib/data";
+import { coveredPrefSlugs, prefGroupLabel, prefShortNameList } from "@/lib/prefs";
 
 const notoSansJP = Noto_Sans_JP({
   weight: ["400", "500", "700"],
@@ -9,13 +11,21 @@ const notoSansJP = Noto_Sans_JP({
   display: "swap",
 });
 
+// 収録している県から作る文（2026-12-09。東京だけだった頃の「東京都（23区・多摩地区52自治体）の」等を置き換え）。
+// 県・自治体の数はデータ（ward-slug-index.json）から作る。title（初期の title・og:title・twitter:title）は変えていない
+// （初期の title はトップページと404で使われる。変えるかどうかは持ち主の判断）。
+const COVERED_PREFS = coveredPrefSlugs(prefsWithData());
+const COVERED_NAMES = prefShortNameList(COVERED_PREFS);
+const SITE_DESCRIPTION = `${COVERED_NAMES}（${prefGroupLabel(COVERED_PREFS)}・${municipalityCount()}自治体）のごみ収集日を地域別に検索。燃やすごみ・資源ごみ・プラスチックの収集曜日を今すぐ確認。GPS対応・無料。`;
+const SITE_SHORT_DESCRIPTION = `${COVERED_NAMES}のごみ収集日を地域別に検索。GPS対応・無料。`;
+const FOOTER_COPY = `© 2026 ゴミの日.com — ${COVERED_NAMES}のごみ収集日カレンダー`;
+
 export const metadata: Metadata = {
   title: {
     default: "東京都のごみ収集日カレンダー｜地域からすぐ検索 - ゴミの日.com",
     template: "%s | ゴミの日.com",
   },
-  description:
-    "東京都（23区・多摩地区52自治体）のごみ収集日を地域別に検索。燃やすごみ・資源ごみ・プラスチックの収集曜日を今すぐ確認。GPS対応・無料。",
+  description: SITE_DESCRIPTION,
   keywords: ["ごみ収集日", "東京都", "東京23区", "多摩地区", "燃やすごみ", "資源ごみ", "ごみの日", "収集カレンダー"],
   authors: [{ name: "ゴミの日.com運営事務局" }],
   openGraph: {
@@ -23,7 +33,7 @@ export const metadata: Metadata = {
     locale: "ja_JP",
     siteName: "ゴミの日.com",
     title: "東京都のごみ収集日カレンダー | ゴミの日.com",
-    description: "東京都のごみ収集日を地域別に検索。GPS対応・無料。",
+    description: SITE_SHORT_DESCRIPTION,
     images: [
       {
         url: "/og-image.png",
@@ -36,7 +46,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "東京都のごみ収集日カレンダー | ゴミの日.com",
-    description: "東京都のごみ収集日を地域別に検索。GPS対応・無料。",
+    description: SITE_SHORT_DESCRIPTION,
     images: ["/og-image.png"],
   },
   alternates: {
@@ -132,7 +142,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="site-main">{children}</main>
           <footer className="site-footer">
             <div className="footer-inner">
-              <p className="footer-copy">{chrome.footerCopy}</p>
+              <p className="footer-copy">{FOOTER_COPY}</p>
               <p className="footer-note">{chrome.footerNote}</p>
               <p className="footer-links">
                 <a href="/items/">品目別の捨て方</a>

@@ -439,6 +439,7 @@ export const siteChrome: Record<BagsUILocale, {
     navTop: "トップ",
     navDisclaimer: "免責事項",
     navPrivacy: "プライバシーポリシー",
+    // 日本語のフッターは src/app/layout.tsx が収録している県から作る（2026-12-09）。この値は使っていない
     footerCopy: "© 2026 ゴミの日.com — 東京都ごみ収集日カレンダー",
     footerNote: "掲載情報は各自治体の公式データに基づきますが、変更される場合があります。必ず公式サイトでご確認ください。",
   },

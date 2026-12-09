@@ -155,6 +155,11 @@ export function prefsWithData(): Set<string> {
   return new Set(Object.values(wardSlugIndex).map((e) => e.pref));
 }
 
+/** 収録している区市（自治体）の数（ward-slug-index の件数） */
+export function municipalityCount(): number {
+  return Object.keys(wardSlugIndex).length;
+}
+
 /** 区市名 → { slug, 県スラッグ }（存在しない名前は null） */
 export function wardEntryByName(wardName: string): { slug: string; pref: string } | null {
   const slug = Object.keys(wardSlugIndex).find((s) => wardSlugIndex[s].name === wardName);

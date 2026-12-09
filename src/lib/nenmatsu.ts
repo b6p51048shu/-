@@ -7,7 +7,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { YearEndInfo } from "./yearEnd";
+import { cautionPeriodFor, type YearEndInfo } from "./yearEnd";
 import { isPauseUsable } from "./yearEndPauseReview";
 import { regionIndex, wardEntryByName } from "./data";
 import { PREFS, PREF_DISPLAY_ORDER, prefGroupLabel, prefShortName, type PrefSlug } from "./prefs";
@@ -31,6 +31,12 @@ export type NenmatsuWard = {
   source: string;
   source_title: string | null;
   checked: string;
+  /**
+   * 要確認の期間（任意・2026-12-09）。公式に「この期間は通常と違う」と書かれている区市だけにある
+   * （例: 神戸市の「年末の特別収集」12/29〜12/31）。根拠は gomicale/nenmatsu_2026/build_2026.py の IRREGULAR。
+   * エリアページで、この期間の日に「通常と異なる場合があります」と出す（品目は消さない）。src/lib/yearEnd.ts 参照
+   */
+  irregular?: { from: string; to: string } | null;
 };
 
 export type NenmatsuData = {
@@ -215,6 +221,7 @@ export const NENMATSU_FAQ_ID = "nenmatsu";
  * - pause は公式に書かれた休止期間（published の区市だけ）。日付を補わない
  * - hideInPause は src/lib/yearEndPauseReview.ts の見極めに通った区市だけ true
  * - 年末年始データに無い区市（新しい自治体など）は、公式の URL に区市の info_url を使う
+ * - caution は要確認の期間（irregular があればそれ、無くて使える休止期間も無ければ既定の 12/29〜1/3。yearEnd.ts の cautionPeriodFor）
  */
 export function getYearEndInfo(
   wardSlug: string,
@@ -226,10 +233,17 @@ export function getYearEndInfo(
   const { startYear, endYear } = seasonYears(data.season);
   const w = getNenmatsuWard(wardSlug);
   const pause = w && w.status === "published" && w.pause ? { from: w.pause.from, to: w.pause.to } : null;
+  const hideInPause = isPauseUsable(wardSlug, w, data.season);
+  const { caution, explicit } = cautionPeriodFor({
+    irregular: w?.irregular ?? null,
+    hideInPause,
+    seasonStartYear: startYear,
+    seasonEndYear: endYear,
+  });
   return {
     wardName,
     pause,
-    hideInPause: isPauseUsable(wardSlug, w, data.season),
+    hideInPause,
     sourceUrl: w?.source ?? infoUrl ?? null,
     sourceTitle: w ? w.source_title : null,
     checked: w?.checked ?? null,
@@ -238,5 +252,8 @@ export function getYearEndInfo(
     wardFaqHref: isFaqEligible(w) ? `/${pref}/${wardSlug}/#${NENMATSU_FAQ_ID}` : null,
     guideHref: w ? NENMATSU_PAGE_PATH : null,
     guideAreaLabel: nenmatsuPrefGroupLabel(),
+    caution,
+    cautionExplicit: explicit,
+    cautionNote: explicit && w?.note ? w.note : null,
   };
 }
