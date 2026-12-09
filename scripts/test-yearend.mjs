@@ -305,6 +305,7 @@ const more = {
   "Kobe-Chuo": ["2027-01-01", "2027-01-03"],
   "Kobe-Hyogo": ["2027-01-01", "2027-01-03"],
   "Sapporo-Higashi": ["2026-12-30", "2027-01-03"],
+  Narashino: ["2026-12-31", "2027-01-03"],
 };
 for (const [slug, [from, to]] of Object.entries(more)) {
   const w = nenmatsu.wards[slug];
@@ -338,6 +339,13 @@ const sapporoF = realArea("Sapporo-Higashi", "Fukuko1jou10jouno-1to5");
 check("実データ 札幌市東区 伏古: 12/28(月) は出る", labelsOn(sapporoF, "2026-12-28").length > 0, true);
 check("実データ 札幌市東区 伏古: 12/31(木) は品目なし", labelsOn(sapporoF, "2026-12-31"), []);
 check("実データ 札幌市東区 伏古: 1/4(月) は出る", labelsOn(sapporoF, "2027-01-04").length > 0, true);
+// 習志野市 花咲（燃えるごみ 火・木・土、資源物 月。市の年末年始カレンダー: 12/29 燃える○・12/31 と 1/2 は×・1/4 資源物○・1/5 燃える○）
+const narashinoH = realArea("Narashino", "Hanasaki");
+check("実データ 習志野市 花咲: 12/29(火) は出る", labelsOn(narashinoH, "2026-12-29").length > 0, true);
+check("実データ 習志野市 花咲: 12/31(木) は品目なし", labelsOn(narashinoH, "2026-12-31"), []);
+check("実データ 習志野市 花咲: 1/2(土) は品目なし", labelsOn(narashinoH, "2027-01-02"), []);
+check("実データ 習志野市 花咲: 1/4(月) は出る", labelsOn(narashinoH, "2027-01-04").length > 0, true);
+check("実データ 習志野市 花咲: 1/5(火) は出る", labelsOn(narashinoH, "2027-01-05").length > 0, true);
 
 console.log(`\n結果: ${passed} 件 OK、${failed} 件 NG`);
 process.exit(failed > 0 ? 1 : 0);
