@@ -330,19 +330,27 @@ export function createAreaPage(pref: PrefSlug) {
                   .join("、")}
                 です。
                 {schedule.collection_note
-                  ? `${schedule.collection_note}出す時間・場所の詳細は市の公式案内をご確認ください。`
+                  ? `${schedule.collection_note}出す時間・場所の詳細は${wardName}の公式案内をご確認ください。`
                   : "収集日の朝、決められた時間まで（多くの自治体で朝8時まで）に所定の場所へ出してください。"}
                 祝日の収集有無や年末年始の特別スケジュールは自治体により異なるため、
                 時期によっては{wardName}の公式案内もあわせてご確認ください。
               </p>
               <ul style={{ paddingLeft: "1.4rem", lineHeight: 2 }}>
                 <li>
-                  {wardInfo?.bags
+                  {/* 指定袋のデータが無い区市では「指定袋はありません」と言い切らない（有料の指定袋がある市でも
+                      データ未整備のことがある）。required: false のデータがあるときだけ「ありません」と書く。 */}
+                  {wardInfo?.bags?.required
                     ? `${wardName}では指定収集袋を使用します。袋の種類・購入場所は上記の指定袋情報をご覧ください。`
-                    : `${wardName}では中身の見える透明・半透明の袋で出せます（指定袋はありません）。`}
+                    : wardInfo?.bags && wardInfo.bags.required === false
+                      ? `${wardName}では中身の見える透明・半透明の袋で出せます（指定袋はありません）。`
+                      : `ごみ袋の決まり（指定袋の有無や種類）は自治体ごとに違います。${wardName}の公式案内で確認してください。`}
                 </li>
                 <li>
-                  おおむね一辺30cmを超える大型のごみは「粗大ごみ」となり、事前の申し込みが必要です
+                  {/* 粗大ごみの大きさの基準は自治体ごとに違う（30cm・50cm・90cm・指定袋に入らないもの等）ので、
+                      区市のデータにある定義を出す。無いときは数字を書かない。 */}
+                  {wardInfo?.oversized_detail?.definition
+                    ? `${wardName}の粗大ごみは「${wardInfo.oversized_detail.definition}」です。多くの場合、事前の申し込みが必要です`
+                    : "大型のごみは「粗大ごみ」となり、多くの場合、事前の申し込みが必要です。大きさの基準は自治体ごとに違います"}
                   {wardInfo?.oversized_detail ? (
                     <>（<a href={`/${pref}/${wardSlug}/sodaigomi/`}>{wardName}の粗大ごみの出し方</a>）</>
                   ) : null}
