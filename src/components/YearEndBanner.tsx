@@ -45,7 +45,7 @@ export default function YearEndBanner({ info }: { info: YearEndInfo }) {
         )}
         {info.wardFaqHref && <a href={info.wardFaqHref}>{info.wardName}の年末年始の収集</a>}
         {info.guideHref && (kind === "pause" || info.wardFaqHref) && (
-          <a href={info.guideHref}>1都3県の年末年始の一覧</a>
+          <a href={info.guideHref}>{`${info.guideAreaLabel}の年末年始の一覧`}</a>
         )}
       </p>
     </div>

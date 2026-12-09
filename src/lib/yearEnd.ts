@@ -31,8 +31,10 @@ export type YearEndInfo = {
   seasonEndYear: number;
   /** 区市ページの年末年始の説明へのリンク（区市ページに年末年始の回答が出る区市だけ） */
   wardFaqHref: string | null;
-  /** 1都3県の年末年始の一覧ページ */
+  /** 年末年始の一覧ページ（年末年始データに無い区市は null） */
   guideHref: string | null;
+  /** 一覧に載る県の集まりの呼び方（例: 「1都3県」。年末年始データの区市の県から作る） */
+  guideAreaLabel: string;
 };
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];

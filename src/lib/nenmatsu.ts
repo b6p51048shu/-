@@ -9,6 +9,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { YearEndInfo } from "./yearEnd";
 import { isPauseUsable } from "./yearEndPauseReview";
+import { regionIndex, wardEntryByName } from "./data";
+import { PREFS, PREF_DISPLAY_ORDER, prefGroupLabel, prefShortName, type PrefSlug } from "./prefs";
 
 /** 参照する年末年始データの年（ここだけ切り替える） */
 export const NENMATSU_DATA_YEAR = 2026;
@@ -143,6 +145,67 @@ export function sourceSuffix(w: NenmatsuWard): string {
   return `（出典: ${sourceLabel(w)}、${fmtYmdJa(w.checked)}確認）`;
 }
 
+// ─────────────────────────────────────────────
+// 一覧に載る範囲（2026-12-09）
+// 「1都3県」「東京23区・多摩地区・神奈川・千葉・埼玉」を直書きせず、年末年始データに載っている
+// 区市の県から作る。区市の県・区分は region-index.json、県の並びと呼び方は prefs.ts に従う。
+// 年末年始データにあっても region-index に無い区市（未公開）は数えない・載せない。
+// ─────────────────────────────────────────────
+
+/** 一覧ページの節。東京は「東京23区」「多摩地区」の2節、ほかの県は県ごとに1節（県の並び順） */
+export type NenmatsuSection = { id: string; title: string; pref: PrefSlug; groups?: string[] };
+
+/** 一覧の節の候補（データの有無で絞る前） */
+function sectionCandidates(): NenmatsuSection[] {
+  const out: NenmatsuSection[] = [];
+  for (const pref of PREF_DISPLAY_ORDER) {
+    if (pref === "Tokyo") {
+      out.push({ id: "tokyo23", title: "東京23区", pref, groups: ["23区"] });
+      out.push({ id: "tama", title: "多摩地区", pref, groups: ["多摩地区"] });
+    } else {
+      out.push({ id: pref.toLowerCase(), title: PREFS[pref], pref });
+    }
+  }
+  return out;
+}
+
+/** 節に入る区市の slug（region-index の並び。年末年始データにあるものだけ） */
+export function sectionWardSlugs(s: Pick<NenmatsuSection, "pref" | "groups">): string[] {
+  const wards = getNenmatsuData().wards;
+  const prefGroups = regionIndex[s.pref] ?? {};
+  const slugs: string[] = [];
+  for (const group of s.groups ?? Object.keys(prefGroups)) {
+    for (const name of prefGroups[group] ?? []) {
+      const slug = wardEntryByName(name)?.slug;
+      if (slug && wards[slug]) slugs.push(slug);
+    }
+  }
+  return slugs;
+}
+
+/** 年末年始の一覧に載る節（年末年始データに区市が1つ以上ある節だけ） */
+export function nenmatsuSections(): NenmatsuSection[] {
+  return sectionCandidates().filter((s) => sectionWardSlugs(s).length > 0);
+}
+
+/** 年末年始の一覧に載る自治体の数 */
+export function nenmatsuMunicipalityCount(): number {
+  return new Set(nenmatsuSections().flatMap(sectionWardSlugs)).size;
+}
+
+/** 一覧に載る県の集まりの呼び方（従来の4県なら「1都3県」） */
+export function nenmatsuPrefGroupLabel(): string {
+  const prefs = [...new Set(nenmatsuSections().map((s) => s.pref))];
+  return prefGroupLabel(prefs);
+}
+
+/** 一覧に載る地域の並び（従来の4県なら「東京23区・多摩地区・神奈川・千葉・埼玉」） */
+export function nenmatsuAreaList(): string {
+  return nenmatsuSections()
+    .map((s) => (s.pref === "Tokyo" ? s.title : prefShortName(s.pref)))
+    .join("・");
+}
+
 /** 区市ページの年末年始の回答（よくある質問）に付ける id。エリアページの帯からここへリンクする */
 export const NENMATSU_FAQ_ID = "nenmatsu";
 
@@ -174,5 +237,6 @@ export function getYearEndInfo(
     seasonEndYear: endYear,
     wardFaqHref: isFaqEligible(w) ? `/${pref}/${wardSlug}/#${NENMATSU_FAQ_ID}` : null,
     guideHref: w ? NENMATSU_PAGE_PATH : null,
+    guideAreaLabel: nenmatsuPrefGroupLabel(),
   };
 }

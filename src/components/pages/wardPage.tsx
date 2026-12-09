@@ -25,6 +25,7 @@ import {
   fmtYmdJa,
   NENMATSU_FAQ_ID,
   NENMATSU_PAGE_PATH,
+  nenmatsuPrefGroupLabel,
 } from "@/lib/nenmatsu";
 
 type Props = { params: Promise<{ ward: string }> };
@@ -158,7 +159,7 @@ export function createWardPage(pref: PrefSlug) {
                   、{fmtYmdJa(nenmatsu.checked)}確認）
                 </p>
                 <p>
-                  <a href={NENMATSU_PAGE_PATH}>1都3県の年末年始のごみ収集の一覧を見る →</a>
+                  <a href={NENMATSU_PAGE_PATH}>{`${nenmatsuPrefGroupLabel()}の年末年始のごみ収集の一覧を見る →`}</a>
                 </p>
               </div>
             ),

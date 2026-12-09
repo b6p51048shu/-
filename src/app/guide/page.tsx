@@ -1,6 +1,7 @@
 import RecommerceAd from "@/components/RecommerceAd";
 import type { Metadata } from "next";
-import { guideContent } from "@/lib/articleContent";
+import { guideContent, fillTemplate } from "@/lib/articleContent";
+import { nenmatsuPrefGroupLabel } from "@/lib/nenmatsu";
 
 const c = guideContent.ja;
 
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
 };
 
 export default function GuideIndexPage() {
+  // 説明文の {prefGroup}（年末年始の一覧に載る県の集まり。例: 1都3県）を差し込む
+  const descVars = { prefGroup: nenmatsuPrefGroupLabel() };
   return (
     <div className="container-narrow">
       <nav className="breadcrumb" aria-label="パンくず">
@@ -31,7 +34,7 @@ export default function GuideIndexPage() {
         {c.articles.map((a) => (
           <a key={a.slug} href={`/guide/${a.slug}/`} className="guide-card">
             <div className="guide-card-title">{a.title}</div>
-            <div className="guide-card-desc">{a.desc}</div>
+            <div className="guide-card-desc">{fillTemplate(a.desc, descVars)}</div>
           </a>
         ))}
       </div>

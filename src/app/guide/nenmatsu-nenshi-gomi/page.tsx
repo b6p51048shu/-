@@ -9,6 +9,10 @@ import {
   fmtYmdJa,
   seasonYears,
   NENMATSU_PAGE_PATH,
+  nenmatsuSections,
+  nenmatsuMunicipalityCount,
+  nenmatsuPrefGroupLabel,
+  nenmatsuAreaList,
   type NenmatsuWard,
 } from "@/lib/nenmatsu";
 
@@ -21,14 +25,8 @@ const DATE_PUBLISHED = "2026-12-08";
 
 const RELATED_GUIDES = ["osouji-gomi", "shogatsu-kazari", "sodaigomi-nenmatsu", "gomi-zenjitsu"];
 
-/** 表の地域区分（区分そのものは region-index.json に従う） */
-const SECTIONS: { id: string; title: string; pref: string; groups?: string[] }[] = [
-  { id: "tokyo23", title: "東京23区", pref: "Tokyo", groups: ["23区"] },
-  { id: "tama", title: "多摩地区", pref: "Tokyo", groups: ["多摩地区"] },
-  { id: "kanagawa", title: "神奈川県", pref: "Kanagawa" },
-  { id: "chiba", title: "千葉県", pref: "Chiba" },
-  { id: "saitama", title: "埼玉県", pref: "Saitama" },
-];
+// 表の節（東京23区・多摩地区・県ごと）と「1都3県」などの呼び方は、年末年始データに載っている区市の県から
+// src/lib/nenmatsu.ts の nenmatsuSections() 等で作る（区分そのものは region-index.json、県の並びは prefs.ts に従う）。
 
 type WardLink = { name: string; href: string };
 type Row = {
@@ -81,17 +79,13 @@ function buildRows(pref: string, groups: string[] | undefined): Row[] {
   return rows;
 }
 
-function countMunicipalities(): number {
-  return Object.keys(getNenmatsuData().wards).length;
-}
-
 function pageMeta(): { title: string; description: string } {
   const data = getNenmatsuData();
   const { startYear, endYear } = seasonYears(data.season);
-  const n = countMunicipalities();
+  const n = nenmatsuMunicipalityCount();
   return {
-    title: `年末年始のごみ収集 ${data.season}｜1都3県${n}自治体の最終日・開始日`,
-    description: `${startYear}年末から${endYear}年始のごみ収集の休みを、東京23区・多摩地区・神奈川・千葉・埼玉の${n}自治体について、各自治体の公式発表から一覧にしました。出典と確認日つき。`,
+    title: `年末年始のごみ収集 ${data.season}｜${nenmatsuPrefGroupLabel()}${n}自治体の最終日・開始日`,
+    description: `${startYear}年末から${endYear}年始のごみ収集の休みを、${nenmatsuAreaList()}の${n}自治体について、各自治体の公式発表から一覧にしました。出典と確認日つき。`,
   };
 }
 
@@ -143,12 +137,12 @@ function SourceCell({ w }: { w: NenmatsuWard }) {
 
 export default function NenmatsuNenshiGomiPage() {
   const data = getNenmatsuData();
-  const n = countMunicipalities();
+  const n = nenmatsuMunicipalityCount();
   const checkedJa = fmtYmdJa(data.checked);
   const h1 = `年末年始のごみ収集 ${data.season}（自治体別の一覧）`;
   const meta = pageMeta();
 
-  const sections = SECTIONS.map((s) => ({ ...s, rows: buildRows(s.pref, s.groups) }));
+  const sections = nenmatsuSections().map((s) => ({ ...s, rows: buildRows(s.pref, s.groups) }));
 
   const relatedGuides = RELATED_GUIDES.map((s) =>
     guideContent.ja.articles.find((a) => a.slug === s),

@@ -76,7 +76,8 @@ export const guideContent: Record<BagsUILocale, GuideContent> = {
       {
         slug: "nenmatsu-nenshi-gomi",
         title: "年末年始のごみ収集（自治体別の一覧）",
-        desc: "1都3県の自治体ごとに、年末年始のごみ収集の休みと年内の最終日・年始の開始日を、各自治体の公式発表から一覧にしました。出典と確認日つき。",
+        // {prefGroup} は /guide/ で年末年始データの区市の県から差し込む（src/lib/nenmatsu.ts の nenmatsuPrefGroupLabel）
+        desc: "{prefGroup}の自治体ごとに、年末年始のごみ収集の休みと年内の最終日・年始の開始日を、各自治体の公式発表から一覧にしました。出典と確認日つき。",
       },
       {
         slug: "osouji-gomi",
