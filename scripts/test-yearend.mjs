@@ -345,7 +345,7 @@ check("実データ 神戸市中央区 相生町1丁目: 休止期間だけな�
 check("実データ 神戸市中央区 相生町1丁目: 1/1(金) は品目なし", labelsOn(kobeA, "2027-01-01"), []);
 check("実データ 神戸市中央区 相生町1丁目: 1/5(火) は出る", labelsOn(kobeA, "2027-01-05").length > 0, true);
 // 札幌市東区 伏古（燃やせるごみ 月・木）
-const sapporoF = realArea("Sapporo-Higashi", "Fukuko1jou10jouno-1to5");
+const sapporoF = realArea("Sapporo-Higashi", "Fushiko1jou10jouno-1to5"); // 2026-12-09 slug を読みの直しで付け替え（旧 Fukuko1jou10jouno-1to5）
 check("実データ 札幌市東区 伏古: 12/28(月) は出る", labelsOn(sapporoF, "2026-12-28").length > 0, true);
 check("実データ 札幌市東区 伏古: 12/31(木) は品目なし", labelsOn(sapporoF, "2026-12-31"), []);
 check("実データ 札幌市東区 伏古: 1/4(月) は出る", labelsOn(sapporoF, "2027-01-04").length > 0, true);
