@@ -140,7 +140,9 @@ function writeWrappers(slug, stat) {
 function check() {
   const prefs = readPrefs();
   const stats = dataStats();
-  let problems = 0;
+  // fatal: ビルドが止まる食い違い／warn: 県を順に足している途中には出てよいが、push の前には0にする
+  let fatal = 0;
+  let warn = 0;
   console.log("県        名前      区市  エリア  粗大詳細  ルート（県トップ・区市・エリア・粗大ごみ）");
   for (const [slug, name] of Object.entries(prefs)) {
     const st = stats[slug] ?? { wards: 0, oversized: 0, areas: 0 };
@@ -150,30 +152,31 @@ function check() {
       const has = w.need === "wards" ? st.wards > 0 : st.oversized > 0;
       if (existsSync(join(APP_ROUTES, slug, w.rel)) && !has) {
         console.log(`  ⚠ src/app/${slug}/${w.rel.replace(/\\/g, "/")} があるのにデータが無い（ビルドが止まります）`);
-        problems++;
+        fatal++;
       }
     }
   }
   for (const pref of Object.keys(stats)) {
     if (!prefs[pref]) {
-      console.log(`  ⚠ データに県 ${pref} があるのに prefs.ts に無い（ページが作られません）`);
-      problems++;
+      console.log(`  ⚠ データに県 ${pref} があるのに prefs.ts に無い（ページが作られず、サイトマップのURLが404になります。add-pref で足してください）`);
+      warn++;
     }
   }
   // src/app 直下の県らしきディレクトリが prefs.ts に無い
   for (const d of readdirSync(APP_ROUTES)) {
     if (/^[A-Z][a-z]+$/.test(d) && statSync(join(APP_ROUTES, d)).isDirectory() && !prefs[d]) {
       console.log(`  ⚠ src/app/${d}/ があるのに prefs.ts に無い`);
-      problems++;
+      warn++;
     }
   }
-  return problems;
+  return { fatal, warn };
 }
 
 function main() {
   const args = process.argv.slice(2);
   if (args[0] === "--check") {
-    process.exit(check() > 0 ? 1 : 0);
+    const { fatal, warn } = check();
+    process.exit(fatal + warn > 0 ? 1 : 0);
   }
   const [slug, name] = args;
   if (!slug || !name) {
@@ -196,8 +199,8 @@ function main() {
   console.log(`  データ: 区市 ${stat.wards}・エリア ${stat.areas}・粗大ごみ詳細 ${stat.oversized}`);
   writeWrappers(slug, stat);
   console.log("");
-  const problems = check();
-  process.exit(problems > 0 ? 1 : 0);
+  const { fatal } = check();
+  process.exit(fatal > 0 ? 1 : 0);
 }
 
 main();
