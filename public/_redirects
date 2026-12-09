@@ -14,3 +14,4 @@
 /fukuoka/*   /Fukuoka/:splat   301
 /aichi/*     /Aichi/:splat     301
 /kyoto/*     /Kyoto/:splat     301
+/osaka/*     /Osaka/:splat     301

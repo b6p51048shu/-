@@ -17,6 +17,7 @@ export const PREFS = {
   Hokkaido: "北海道",
   Aichi: "愛知県",
   Kyoto: "京都府",
+  Osaka: "大阪府",
   Hyogo: "兵庫県",
   Nara: "奈良県",
   Fukuoka: "福岡県",
