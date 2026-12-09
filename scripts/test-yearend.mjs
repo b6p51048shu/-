@@ -37,6 +37,8 @@ rmSync(dir, { recursive: true, force: true });
 
 const {
   isCollectionDay,
+  matchesRule,
+  scheduleAdjustmentErrors,
   getGarbageLabelsOnDate,
   nextCollectionOnOrAfter,
   parseISODate,
@@ -582,6 +584,173 @@ check("実データ 千代田区 富士見: 12/29(火) は品目が出る（既�
 check("実データ 千代田区 富士見: 12/29 は既定の文", [isCautionDay(chiyodaInfo, D("2026-12-29")), isExplicitCautionHiddenDay(chiyodaInfo, D("2026-12-29"))], [true, false]);
 // 港区: 変わらない
 check("実データ 港区: 品目を出さない期間は休止期間のまま", hiddenItemsPeriod(minatoInfo), nenmatsu.wards.Minato.pause);
+
+// ── 16. except（除く日）・also（足す日）（2026-12-09）──
+// 公式が「この日は収集しない」「この日に振り替える」と書いた日。全部の型に付けられる。
+// also は決まり・休止期間・明示の要確認の日・from より前でも出す。except は決まりで当たっても出さない。
+// 16-1. 判定
+const fri1 = { type: "nth", days: [5], weeks: [1], except: ["2027-01-01"], also: ["2027-01-08"] }; // 名古屋の第1金の不燃ごみの形
+check("except/also: 第1金 12/4 はふつうに出る", isCollectionDay(fri1, D("2026-12-04")), true);
+check("except/also: 第1金 1/1 は except で出ない", isCollectionDay(fri1, D("2027-01-01")), false);
+check("except/also: 1/8（第2金）は also で出る", isCollectionDay(fri1, D("2027-01-08")), true);
+check("except/also: 2/5 はふつうに出る・1/15 は出ない", [isCollectionDay(fri1, D("2027-02-05")), isCollectionDay(fri1, D("2027-01-15"))], [true, false]);
+check("matchesRule: except・also を見ない", [matchesRule(fri1, D("2027-01-01")), matchesRule(fri1, D("2027-01-08"))], [true, false]);
+check("matchesRule: 休止期間も見ない", matchesRule(thu, D("2026-12-31")), true);
+check("except は休止期間の中でも出ない", isCollectionDay({ type: "weekly", days: [1], except: ["2027-01-04"] }, D("2027-01-04"), { from: "2026-12-31", to: "2027-01-04" }), false);
+check("also は休止期間の中でも出す", isCollectionDay({ type: "weekly", days: [0], also: ["2027-01-02"] }, D("2027-01-02"), PAUSE), true);
+check("also があっても休止期間のほかの日は出さない", isCollectionDay({ type: "weekly", days: [0], also: ["2027-01-02"] }, D("2027-01-03"), PAUSE), false);
+check("also は明示の要確認の日（品目を出さない期間）でも出す", isCollectionDay({ type: "weekly", days: [1], also: ["2026-12-30"] }, D("2026-12-30"), hp), true);
+const fromAlso = { type: "weekly", days: [1], from: "2027-02-01", also: ["2027-01-20"] };
+check("also は from より前でも出す", [isCollectionDay(fromAlso, D("2027-01-20")), isCollectionDay(fromAlso, D("2027-01-25")), isCollectionDay(fromAlso, D("2027-02-01"))], [true, false, true]);
+check("dates にも except・also が効く", [
+  isCollectionDay({ type: "dates", dates: ["2026-12-20", "2027-01-10"], except: ["2027-01-10"] }, D("2027-01-10")),
+  isCollectionDay({ type: "dates", dates: ["2026-12-20"], also: ["2027-01-02"] }, D("2027-01-02"), PAUSE),
+], [false, true]);
+check("隔週・n日ごとにも except が効く（周期はずれない）", [
+  isCollectionDay({ type: "biweekly", days: [2], anchor: "2026-12-01", except: ["2026-12-29"] }, D("2026-12-29")),
+  isCollectionDay({ type: "biweekly", days: [2], anchor: "2026-12-01", except: ["2026-12-29"] }, D("2027-01-12")),
+  isCollectionDay({ type: "cycle", interval: 3, anchor: "2026-12-01", except: ["2026-12-04"] }, D("2026-12-07")),
+], [false, true, true]);
+check("unknown に also があっても判定しない", isCollectionDay({ type: "unknown", also: ["2027-01-02"] }, D("2027-01-02")), false);
+check("next: 1/1 は飛ばして also の 1/8", formatISODate(nextCollectionOnOrAfter(fri1, D("2026-12-26"))), "2027-01-08");
+check("next: also は休止期間の中でも次の収集日", formatISODate(nextCollectionOnOrAfter({ type: "weekly", days: [0], also: ["2027-01-02"] }, D("2026-12-28"), PAUSE)), "2027-01-02");
+// 16-2. データの誤り（生成とテストで止める。アプリは判定しない＝何も出さない）
+check("誤り: 無ければ空", [scheduleAdjustmentErrors(thu), scheduleAdjustmentErrors(fri1), scheduleAdjustmentErrors(undefined)], [[], [], []]);
+check("誤り: 両方に同じ日", scheduleAdjustmentErrors({ ...thu, except: ["2027-01-07"], also: ["2027-01-07"] }), ["except と also の両方にある: 2027-01-07"]);
+check("誤り: 日付の形が違う（ゼロ埋めなし・無い日・空白つき・数値）", [
+  scheduleAdjustmentErrors({ ...thu, except: ["2027-1-7"] }).length,
+  scheduleAdjustmentErrors({ ...thu, also: ["2027-02-30"] }).length,
+  scheduleAdjustmentErrors({ ...thu, also: [" 2027-01-07"] }).length,
+  scheduleAdjustmentErrors({ ...thu, except: [20270107] }).length,
+], [1, 1, 1, 1]);
+check("誤り: 同じ配列に同じ日が2回", scheduleAdjustmentErrors({ ...thu, except: ["2027-01-07", "2027-01-07"] }), ["except に同じ日が2回: 2027-01-07"]);
+check("誤り: 配列ではない", scheduleAdjustmentErrors({ ...thu, also: "2027-01-07" }), ["also が配列ではない"]);
+check("誤りのあるデータは判定しない（何も出さない）", [
+  isCollectionDay({ ...thu, except: ["2027-01-07"], also: ["2027-01-07"] }, D("2026-12-24")),
+  isCollectionDay({ ...thu, except: ["2027-1-7"] }, D("2026-12-24")),
+], [false, false]);
+// 16-3. 今日/明日・カレンダー（getGarbageLabelsOnDate）と extras
+const adjSchedule = {
+  area: "テスト", slug: "t",
+  burnable: "日", burnable_parsed: { type: "weekly", days: [0] },
+  unburnable: "1回目の日曜", unburnable_parsed: { type: "nth", days: [0], weeks: [1], except: ["2027-01-03"], also: ["2026-12-30"] },
+  recyclable: "月", recyclable_parsed: { type: "weekly", days: [1], except: ["2027-01-04"] },
+  extras: [{ label: "臨時", value: "第1金", parsed: { type: "nth", days: [5], weeks: [1], except: ["2027-01-01"], also: ["2027-01-08"] } }],
+};
+check("札: 12/30(水) は also の燃やさないごみ", getGarbageLabelsOnDate(adjSchedule, D("2026-12-30"), PAUSE), ["燃やさないごみ"]);
+check("札: 1/3(日) は休止期間かつ except で出ない", getGarbageLabelsOnDate(adjSchedule, D("2027-01-03"), PAUSE), []);
+check("札: 1/4(月) は資源を出さない", getGarbageLabelsOnDate(adjSchedule, D("2027-01-04"), PAUSE), []);
+check("札: 1/11(月) は資源を出す", getGarbageLabelsOnDate(adjSchedule, D("2027-01-11"), PAUSE), ["資源ごみ"]);
+check("札: extras も同じ（1/1 は出ない・1/8 は出る）", [getGarbageLabelsOnDate(adjSchedule, D("2027-01-01")), getGarbageLabelsOnDate(adjSchedule, D("2027-01-08"))], [[], ["臨時"]]);
+check("札: 2/7(日) はふつう", getGarbageLabelsOnDate(adjSchedule, D("2027-02-07"), PAUSE), ["燃やすごみ", "燃やさないごみ"]);
+// 16-4. .ics: except は EXDATE（休止期間の回と1つにまとめる）、also は1日だけの予定
+const icsFri2 = buildIcs("テスト区", "テスト", { area: "t", slug: "t", burnable: "", unburnable: "第2金", unburnable_parsed: { type: "nth", days: [5], weeks: [2], except: ["2027-01-08"], also: ["2027-01-15"] } }, now("2026-12-09"), PAUSE);
+check("ics(第2金): 1回目は 12/11", icsFri2.includes("DTSTART;TZID=Asia/Tokyo:20261211T080000"), true);
+check("ics(第2金): 1月は 1/15 だけ・2月は 2/12", icsOccurrences(icsFri2, "2027-01-01", "2027-02-28").map((s) => s.slice(0, 10)).sort(), ["2027-01-15", "2027-02-12"]);
+check("ics(第2金): 1/8 を EXDATE で除く", icsFri2.includes("EXDATE;TZID=Asia/Tokyo:20270108T080000"), true);
+const icsMon = buildIcs("テスト区", "テスト", { area: "t", slug: "t", burnable: "", recyclable: "月", recyclable_parsed: { type: "weekly", days: [1], except: ["2027-01-04"] } }, now("2026-12-09"), PAUSE);
+check("ics(月・except 1/4): 12/28・1/11 は出る・1/4 は出ない", icsOccurrences(icsMon, "2026-12-28", "2027-01-11").map((s) => s.slice(0, 10)), ["2026-12-28", "2027-01-11"]);
+check("ics(月・except 1/4): EXDATE は 1/4 だけ", /EXDATE;TZID=Asia\/Tokyo:(.*)\r\n/.exec(icsMon)?.[1], "20270104T080000");
+const icsSun = buildIcs("テスト区", "テスト", { area: "t", slug: "t", burnable: "", unburnable: "1回目の日曜", unburnable_parsed: adjSchedule.unburnable_parsed }, now("2026-12-09"), PAUSE);
+check("ics(1回目の日曜): 12/30 は出る・1/3 は出ない・2/7 は出る", icsOccurrences(icsSun, "2026-12-26", "2027-02-07").map((s) => s.slice(0, 10)).sort(), ["2026-12-30", "2027-02-07"]);
+const icsSunDec1 = buildIcs("テスト区", "テスト", { area: "t", slug: "t", burnable: "", unburnable: "1回目の日曜", unburnable_parsed: adjSchedule.unburnable_parsed }, now("2026-12-01"), PAUSE);
+const sunEx = /EXDATE;TZID=Asia\/Tokyo:(.*)\r\n/.exec(icsSunDec1)?.[1] ?? "";
+check("ics(12/1 に書き出す 1回目の日曜): 1回目は 12/6、休止期間と except の 1/3 は EXDATE に1回だけ", [icsSunDec1.includes("DTSTART;TZID=Asia/Tokyo:20261206T080000"), sunEx], [true, "20270103T080000"]);
+check("ics(12/1 に書き出す 1回目の日曜): 12/6・12/30・2/7", icsOccurrences(icsSunDec1, "2026-12-02", "2027-02-07").map((s) => s.slice(0, 10)).sort(), ["2026-12-06", "2026-12-30", "2027-02-07"]);
+check("ics(1回目の日曜): VEVENT は決まり1つ＋12/30 の1つ", (icsSun.match(/BEGIN:VEVENT/g) ?? []).length, 2);
+const icsSunLate = buildIcs("テスト区", "テスト", { area: "t", slug: "t", burnable: "", unburnable: "1回目の日曜", unburnable_parsed: adjSchedule.unburnable_parsed }, now("2026-12-30"), PAUSE);
+check("ics: 今日が also の日なら、その日の予定は書かない（明日から）", [icsSunLate.includes("20261230"), (icsSunLate.match(/BEGIN:VEVENT/g) ?? []).length], [false, 1]);
+const icsFri1Late = buildIcs("テスト区", "テスト", { area: "t", slug: "t", burnable: "", unburnable: "第1金", unburnable_parsed: fri1 }, now("2026-12-26"), PAUSE);
+check("ics: 1回目が except の日なら次の回から（1/1 を飛ばして 2/5）、also の 1/8 は別の予定", [icsFri1Late.includes("DTSTART;TZID=Asia/Tokyo:20270205T080000"), icsOccurrences(icsFri1Late, "2026-12-27", "2027-02-28").map((s) => s.slice(0, 10)).sort()], [true, ["2027-01-08", "2027-02-05"]]);
+const icsAlsoInRule = buildIcs("テスト区", "テスト", { area: "t", slug: "t", burnable: "月", burnable_parsed: { type: "weekly", days: [1], also: ["2027-01-04"] } }, now("2026-12-09"), { from: "2026-12-31", to: "2027-01-04" });
+check("ics: 決まりに当たる also の日は繰り返しの予定のまま（二重にしない・EXDATE にしない）", [icsOccurrences(icsAlsoInRule, "2027-01-04", "2027-01-04").length, (icsAlsoInRule.match(/BEGIN:VEVENT/g) ?? []).length, icsAlsoInRule.includes("EXDATE")], [1, 1, false]);
+const icsFromAlso = buildIcs("テスト区", "テスト", { area: "t", slug: "t", burnable: "月", burnable_parsed: fromAlso }, now("2026-12-09"));
+check("ics: from より前の also は1日だけの予定・決まりは from から", [icsOccurrences(icsFromAlso, "2027-01-01", "2027-02-08").map((s) => s.slice(0, 10)).sort(), icsFromAlso.includes("DTSTART;TZID=Asia/Tokyo:20270201T080000")], [["2027-01-20", "2027-02-01", "2027-02-08"], true]);
+const icsDatesAlso = buildIcs("テスト区", "テスト", { area: "t", slug: "t", burnable: "臨時", burnable_parsed: { type: "dates", dates: ["2026-12-20", "2027-01-10"], except: ["2027-01-10"], also: ["2027-01-02"] } }, now("2026-12-09"), PAUSE);
+check("ics(dates): except は書かない・also は書く", icsOccurrences(icsDatesAlso, "2026-12-10", "2027-01-31").map((s) => s.slice(0, 10)).sort(), ["2026-12-20", "2027-01-02"]);
+check("ics: 誤りのあるデータは書き出さない", buildIcs("テスト区", "テスト", { area: "t", slug: "t", burnable: "木", burnable_parsed: { ...thu, except: ["2027-01-07"], also: ["2027-01-07"] } }, now("2026-12-09")).includes("BEGIN:VEVENT"), false);
+// 16-5. 実データ: 全区市の except・also に誤りが無い
+{
+  let nAdj = 0;
+  const errs = [];
+  for (const slug of Object.keys(nenmatsu.wards)) {
+    const ward = JSON.parse(readFileSync(join(ROOT, "public", "data", "wards", `${slug}.json`), "utf-8"));
+    for (const a of ward.areas) {
+      const ps = [...["burnable", "unburnable", "recyclable", "plastic", "pet", "oversized"].map((k) => [k, a[`${k}_parsed`]]), ...(a.extras ?? []).map((x) => [x.label, x.parsed])];
+      for (const [k, p] of ps) {
+        if (p?.except !== undefined || p?.also !== undefined) nAdj++;
+        for (const e of scheduleAdjustmentErrors(p)) errs.push(`${slug} ${a.slug} ${k}: ${e}`);
+      }
+    }
+  }
+  console.log(`except・also のある品目: ${nAdj}`);
+  check("実データ: except・also に誤りが無い（全区市）", errs, []);
+}
+// 16-6. 実データ: 名古屋市・福岡市（公式の年末年始の案内どおりに出るか）
+{
+  const wardOf = (slug) => JSON.parse(readFileSync(join(ROOT, "public", "data", "wards", `${slug}.json`), "utf-8"));
+  const areaOf = (slug, areaSlug) => wardOf(slug).areas.find((a) => a.slug === areaSlug);
+  const on = (slug, area, iso) => getGarbageLabelsOnDate(area, D(iso), hiddenItemsPeriod(realInfo(slug)));
+  const jan = (slug, area, label) => {
+    const out = [];
+    for (let day = D("2027-01-01"); formatISODate(day) <= "2027-01-31"; day = addDaysYMD(day, 1)) if (on(slug, area, formatISODate(day)).includes(label)) out.push(formatISODate(day));
+    return out;
+  };
+  // 名古屋市中区 葵一丁目（可燃 火・金、プラ 月、資源4品目 月）: 1/4 は資源なし（プラはある）、1/11 から資源
+  const aoi = areaOf("Nagoya-Naka", "Aoi-1");
+  const SHIGEN = "紙製容器包装・雑がみ・ペットボトル・空きびん・空き缶";
+  check("実データ 名古屋市中区 葵一丁目: 1/4(月) は資源4品目なし・プラはある", on("Nagoya-Naka", aoi, "2027-01-04"), ["プラスチック資源・電池類"]);
+  check("実データ 名古屋市中区 葵一丁目: 12/28(月)・1/11(月) は資源4品目がある", [on("Nagoya-Naka", aoi, "2026-12-28").includes(SHIGEN), on("Nagoya-Naka", aoi, "2027-01-11").includes(SHIGEN)], [true, true]);
+  check("実データ 名古屋市中区 葵一丁目: 1月の資源4品目は 1/11・18・25", jan("Nagoya-Naka", aoi, SHIGEN), ["2027-01-11", "2027-01-18", "2027-01-25"]);
+  // 名古屋市の資源4品目が月曜の地域は、どこも 1/4 に出さない
+  let monShown = 0, monAreas = 0;
+  for (const slug of ["Nagoya-Chikusa", "Nagoya-Higashi", "Nagoya-Nishi", "Nagoya-Nakamura", "Nagoya-Naka", "Nagoya-Showa", "Nagoya-Meito"]) {
+    for (const a of wardOf(slug).areas) {
+      if (a.recyclable_parsed?.type === "weekly" && a.recyclable_parsed.days.includes(1)) {
+        monAreas++;
+        if (on(slug, a, "2027-01-04").includes(SHIGEN)) monShown++;
+      }
+    }
+  }
+  check(`実データ 名古屋市: 資源4品目が月曜の ${monAreas} エリアとも 1/4 に出さない`, [monAreas, monShown], [249, 0]);
+  // 名古屋市千種区 金曜の不燃ごみ: 1月は1週後ろ（公式の表: 第1金→1/8・第2金→1/15・第3金→1/22・第4金→1/29）
+  const FUNEN = "不燃ごみ";
+  const want = { 1: ["2027-01-08"], 2: ["2027-01-15"], 3: ["2027-01-22"], 4: ["2027-01-29"] };
+  const feb = { 1: "2027-02-05", 2: "2027-02-12", 3: "2027-02-19", 4: "2027-02-26" };
+  const dec = { 1: "2026-12-04", 2: "2026-12-11", 3: "2026-12-18", 4: "2026-12-25" };
+  const got = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set() };
+  let friAreas = 0, febOk = 0, decOk = 0;
+  for (const a of wardOf("Nagoya-Chikusa").areas) {
+    const p = a.unburnable_parsed;
+    if (p?.type !== "nth" || !p.days.includes(5)) continue;
+    friAreas++;
+    const k = p.weeks[0];
+    got[k].add(JSON.stringify(jan("Nagoya-Chikusa", a, FUNEN)));
+    if (on("Nagoya-Chikusa", a, feb[k]).includes(FUNEN)) febOk++;
+    if (on("Nagoya-Chikusa", a, dec[k]).includes(FUNEN)) decOk++;
+  }
+  check("実データ 名古屋市千種区: 金曜の不燃ごみの地域は 41", friAreas, 41);
+  check("実データ 名古屋市千種区: 第k金の地域の1月の不燃ごみは表の日だけ", [1, 2, 3, 4].map((k) => [...got[k]]), [1, 2, 3, 4].map((k) => [JSON.stringify(want[k])]));
+  check("実データ 名古屋市千種区: 12月・2月はふつうの第k金", [decOk, febOk], [41, 41]);
+  const chikusa3 = areaOf("Nagoya-Chikusa", "Chikusa-3-Chigusagakku");
+  const icsC3 = buildIcs("名古屋市千種区", chikusa3.area, chikusa3, now("2026-12-09"), hiddenItemsPeriod(realInfo("Nagoya-Chikusa")));
+  check("実データ 名古屋市千種区 千種三丁目（第2金）: .ics の1月の不燃ごみは 1/15 だけ", icsOccurrences(icsC3, "2027-01-01", "2027-01-31").filter((s) => s.includes("不燃ごみ")).map((s) => s.slice(0, 10)), ["2027-01-15"]);
+  // 福岡市東区 雁の巣1丁目（燃えないごみ 1回目の日曜）: 12/30(水) に振替、1/3 は休み
+  const gan = areaOf("Fukuoka-Higashi", "Gannosu-1");
+  check("実データ 福岡市東区 雁の巣1丁目: 12/30(水) は燃えないごみ", on("Fukuoka-Higashi", gan, "2026-12-30"), ["燃えないごみ"]);
+  check("実データ 福岡市東区 雁の巣1丁目: 1/3(日) は品目なし・休みの日", [on("Fukuoka-Higashi", gan, "2027-01-03"), lib.isHiddenPauseDay(realInfo("Fukuoka-Higashi"), D("2027-01-03"))], [[], true]);
+  check("実データ 福岡市東区 雁の巣1丁目: 12/6・2/7(日) はふつう", [on("Fukuoka-Higashi", gan, "2026-12-06").includes("燃えないごみ"), on("Fukuoka-Higashi", gan, "2027-02-07").includes("燃えないごみ")], [true, true]);
+  // 福岡市の1回目の日曜の地域は、どこも 12/30 に出す（燃えないごみ 29・空きびん 30）
+  let fu = 0, fr = 0;
+  for (const slug of ["Fukuoka-Higashi", "Fukuoka-Hakata", "Fukuoka-Chuo", "Fukuoka-Minami", "Fukuoka-Jonan", "Fukuoka-Sawara", "Fukuoka-Nishi"]) {
+    for (const a of wardOf(slug).areas) {
+      const l = on(slug, a, "2026-12-30");
+      if (l.includes("燃えないごみ")) fu++;
+      if (l.includes("空きびん・ペットボトル")) fr++;
+    }
+  }
+  check("実データ 福岡市: 12/30 に燃えないごみ 29・空きびん・ペットボトル 30 エリア", [fu, fr], [29, 30]);
+}
 
 console.log(`\n結果: ${passed} 件 OK、${failed} 件 NG`);
 process.exit(failed > 0 ? 1 : 0);

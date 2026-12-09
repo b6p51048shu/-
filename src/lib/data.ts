@@ -18,9 +18,13 @@ import wardSlugIndexRaw from "../../public/data/ward-slug-index.json";
  * 日付はすべて日本時間の "YYYY-MM-DD"。days は曜日番号（0=日 … 6=土）。
  *
  * from（全型共通・任意）: この日より前は収集なしとして扱う（例: 2027-02-01 に始まる分別収集）。
+ * except（全型共通・任意、2026-12-09）: 決まりでは収集日に当たるが、公式が「収集しない」と書いた日の一覧。この日は出さない。
+ * also（全型共通・任意、2026-12-09）: 決まりでは当たらないが、公式が「収集する」と書いた日（振替の日）の一覧。
+ *   dates と同じく公式の日付なので、休止期間・明示の要確認の日・from より前でも出す。
+ *   except と also に同じ日がある・日付の形が違うのはデータの誤り（生成とテストで止める。画面ではその品目を判定しない）。
  * 表示用の文字列（「月（2027年2月1日から）」等）はデータ側の burnable 等に持たせる。
  */
-export type ParsedSchedule = { from?: string } & (
+export type ParsedSchedule = { from?: string; except?: string[]; also?: string[] } & (
   | { type: "weekly"; days: number[] }                    // 毎週（火・金 等）
   | { type: "nth"; days: number[]; weeks: number[] }      // 第N週（第2・4土 等。weeks は 1〜5）
   // 隔週。anchor（1回目の収集日）から14日ごと。anchor が無いものは判定しない

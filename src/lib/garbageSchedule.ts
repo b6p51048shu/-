@@ -81,6 +81,8 @@ function mod(a: number, n: number): number {
  */
 export function isScheduleDeterminable(parsed: ParsedSchedule | undefined): boolean {
   if (!parsed) return false;
+  // except・also の形が違うデータは、誤った日を出さないよう判定しない（保守側。生成とテストで止める）
+  if (scheduleAdjustmentErrors(parsed).length > 0) return false;
   switch (parsed.type) {
     case "weekly":
     case "nth":
@@ -94,6 +96,36 @@ export function isScheduleDeterminable(parsed: ParsedSchedule | undefined): bool
     default:
       return false;
   }
+}
+
+/**
+ * except・also（除く日・足す日。2026-12-09）のデータの誤り。無ければ空配列。
+ * どちらも "YYYY-MM-DD" の配列で、存在する日付であること・同じ配列の中で重ならないこと・両方に同じ日が無いこと。
+ * 生成（generate_data.py・gen_expansion.py）とテスト（scripts/test-yearend.mjs）でこれが空であることを確かめる。
+ */
+export function scheduleAdjustmentErrors(parsed: ParsedSchedule | undefined): string[] {
+  if (!parsed || (parsed.except === undefined && parsed.also === undefined)) return [];
+  const errs: string[] = [];
+  const seen = new Map<string, string>();
+  for (const key of ["except", "also"] as const) {
+    const list = parsed[key];
+    if (list === undefined) continue;
+    if (!Array.isArray(list)) {
+      errs.push(`${key} が配列ではない`);
+      continue;
+    }
+    for (const s of list) {
+      if (typeof s !== "string" || !parseISODate(s) || s !== s.trim()) {
+        errs.push(`${key} の日付の形が違う: ${String(s)}`);
+        continue;
+      }
+      const prev = seen.get(s);
+      if (prev === key) errs.push(`${key} に同じ日が2回: ${s}`);
+      else if (prev) errs.push(`except と also の両方にある: ${s}`);
+      seen.set(s, key);
+    }
+  }
+  return errs;
 }
 
 /**
@@ -125,6 +157,9 @@ export function isInPause(ymd: YMD, pause: PausePeriod | null | undefined): bool
  * - dates:    一覧にある日だけ（一覧の最後の日より後は出ない）
  * - unknown:  判定しない
  * - from（全型共通・任意）: この日より前は収集なし
+ * - also（全型共通・任意）: 公式が「収集する」と書いた日（振替の日）。決まり・休止期間・from に関係なく出す
+ * - except（全型共通・任意）: 公式が「収集しない」と書いた日。決まりで当たっても出さない
+ *   （except・also の無いデータでは、従来とまったく同じ結果）
  */
 export function isCollectionDay(
   parsed: ParsedSchedule | undefined,
@@ -132,7 +167,21 @@ export function isCollectionDay(
   pause?: PausePeriod | null,
 ): boolean {
   if (!parsed || !isScheduleDeterminable(parsed)) return false;
+  if (parsed.also !== undefined || parsed.except !== undefined) {
+    const iso = formatISODate(ymd);
+    if (parsed.also?.includes(iso)) return true;
+    if (parsed.except?.includes(iso)) return false;
+  }
   if (parsed.type !== "dates" && isInPause(ymd, pause)) return false;
+  return matchesRule(parsed, ymd);
+}
+
+/**
+ * 決まり（型ごとの規則と from）だけで収集日に当たるか。休止期間・except・also は見ない。
+ * isCollectionDay の中身と、ics の RRULE・EXDATE を作るのに使う。
+ */
+export function matchesRule(parsed: ParsedSchedule | undefined, ymd: YMD): boolean {
+  if (!parsed || !isScheduleDeterminable(parsed)) return false;
   if (parsed.from) {
     const from = parseISODate(parsed.from);
     // from が読めない値なら、開始前に出してしまわないよう判定しない（保守側）

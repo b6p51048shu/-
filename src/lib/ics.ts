@@ -10,6 +10,9 @@
 // 1回目（DTSTART）は「明日以降、かつ from 以降」で最初の収集日（従来も翌日以降の最初の該当曜日だった）。
 // 休止期間（年末年始。2026-12-09 追加）: 繰り返しの予定は、期間内の回を EXDATE で除く。1回目も期間内なら飛ばす。
 // dates（日付の一覧）は公式の日付なので、期間内でもそのまま書き出す（isCollectionDay と同じ規則）。
+// except（除く日。2026-12-09）: 繰り返しの予定の回を EXDATE で除く（休止期間の回と1つの EXDATE にまとめる。重ならない）。
+// also（足す日。2026-12-09）: 繰り返しの予定に入らない日（決まりで当たらない日）を、日付ごとの予定として足す。
+// except・also の無いデータでは、書き出す中身は従来と同じ。
 //
 // 時刻は日本時間 8:00〜9:00。以前は UTC（…Z）で書いていたが、8:00 JST は UTC では前日 23:00 になり、
 // 「第2金曜」のような曜日つきの規則が UTC の曜日（木曜）で展開されて1日ずれるため、
@@ -21,9 +24,9 @@ import {
   diffDaysYMD,
   getDatedExtras,
   isCollectionDay,
-  isInPause,
   isScheduleDeterminable,
   jstToday,
+  matchesRule,
   nextCollectionOnOrAfter,
   parseISODate,
   type PausePeriod,
@@ -72,16 +75,32 @@ export function rruleFor(parsed: ParsedSchedule): string | null {
   }
 }
 
-/** 繰り返しの予定のうち、休止期間に当たる回（first 以降。EXDATE に書く日） */
-function pausedOccurrences(parsed: ParsedSchedule, first: YMD, pause: PausePeriod | null | undefined): YMD[] {
-  const to = parseISODate(pause?.to);
-  if (!pause || !to) return [];
+/**
+ * 繰り返しの予定のうち、出さない回（first 以降。EXDATE に書く日）:
+ * 決まり（RRULE）では当たるが、休止期間・except で isCollectionDay が「収集なし」にする日。
+ * 調べる範囲は first から「休止期間の終わり」と「except の最後の日」の遅いほうまで（どちらも無ければ無し）。
+ * except・also の無いデータでは、従来どおり「休止期間の中の決まりの回」だけになる。
+ */
+function skippedOccurrences(parsed: ParsedSchedule, first: YMD, pause: PausePeriod | null | undefined): YMD[] {
+  const ends = [parseISODate(pause?.to), ...(parsed.except ?? []).map((s) => parseISODate(s))].filter(
+    (d): d is YMD => d !== null,
+  );
+  if (ends.length === 0) return [];
+  const last = ends.reduce((a, b) => (diffDaysYMD(a, b) >= 0 ? a : b));
   const out: YMD[] = [];
-  for (let day = first; diffDaysYMD(to, day) >= 0; day = addDaysYMD(day, 1)) {
-    // 休止期間を考えない規則で収集日になる日のうち、期間内のもの
-    if (isInPause(day, pause) && isCollectionDay(parsed, day)) out.push(day);
+  for (let day = first; diffDaysYMD(last, day) >= 0; day = addDaysYMD(day, 1)) {
+    if (matchesRule(parsed, day) && !isCollectionDay(parsed, day, pause)) out.push(day);
   }
   return out;
+}
+
+/** 繰り返しの1回目: start 以降で、決まりで当たり、かつ出す日（also の日は RRULE に合わないので1回目にしない） */
+function firstRuleOccurrence(parsed: ParsedSchedule, start: YMD, pause: PausePeriod | null | undefined): YMD | null {
+  for (let i = 0; i <= 400; i++) {
+    const day = addDaysYMD(start, i);
+    if (matchesRule(parsed, day) && isCollectionDay(parsed, day, pause)) return day;
+  }
+  return null;
 }
 
 /** 書き出しの起点（明日、from が後ならその日） */
@@ -114,19 +133,37 @@ export function buildEvents(
       "END:VEVENT",
     ].join("\r\n");
 
+  // also（足す日）: 公式の日付なので、start（明日）以降なら from より前でも書き出す
+  const alsoDays = (parsed.also ?? [])
+    .map((s) => parseISODate(s))
+    .filter((d): d is YMD => d !== null && diffDaysYMD(d, addDaysYMD(today, 1)) >= 0);
+
   if (parsed.type === "dates") {
-    const days = [...new Set(parsed.dates)]
+    const days = [...new Set([...parsed.dates, ...(parsed.also ?? [])])]
       .map((s) => parseISODate(s))
-      .filter((d): d is YMD => d !== null && isCollectionDay(parsed, d) && diffDaysYMD(d, start) >= 0)
+      .filter(
+        (d): d is YMD =>
+          d !== null && isCollectionDay(parsed, d) && (diffDaysYMD(d, start) >= 0 || alsoDays.some((a) => diffDaysYMD(a, d) === 0)),
+      )
       .sort((a, b) => diffDaysYMD(a, b));
     return days.map((d) => vevent(d, null));
   }
 
   const rrule = rruleFor(parsed);
   if (!rrule) return [];
-  // 1回目は休止期間を飛ばした最初の収集日。周期は anchor・曜日で決まるので、1回目を後ろへずらしても規則は変わらない
-  const first = nextCollectionOnOrAfter(parsed, start, pause, 400);
-  return first ? [vevent(first, rrule, pausedOccurrences(parsed, first, pause))] : [];
+  // 1回目は休止期間・except を飛ばした最初の決まりの回。周期は anchor・曜日で決まるので、1回目を後ろへずらしても規則は変わらない
+  // （except・also の無いデータでは nextCollectionOnOrAfter と同じ日）
+  const first =
+    parsed.except === undefined && parsed.also === undefined
+      ? nextCollectionOnOrAfter(parsed, start, pause, 400)
+      : firstRuleOccurrence(parsed, start, pause);
+  const events = first ? [vevent(first, rrule, skippedOccurrences(parsed, first, pause))] : [];
+  // also の日のうち、繰り返しの予定に入らない日（決まりで当たらない・1回目より前）は1日だけの予定にする
+  for (const d of alsoDays) {
+    const inRule = first !== null && matchesRule(parsed, d) && diffDaysYMD(d, first) >= 0;
+    if (!inRule) events.push(vevent(d, null));
+  }
+  return events;
 }
 
 /** エリアの .ics 全文 */
