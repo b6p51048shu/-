@@ -15,8 +15,10 @@ export const PREFS = {
   Saitama: "埼玉県",
   Chiba: "千葉県",
   Hokkaido: "北海道",
+  Aichi: "愛知県",
   Hyogo: "兵庫県",
   Nara: "奈良県",
+  Fukuoka: "福岡県",
 } as const;
 
 export type PrefSlug = keyof typeof PREFS;

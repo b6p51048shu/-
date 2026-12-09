@@ -11,3 +11,5 @@
 /hokkaido/*  /Hokkaido/:splat  301
 /hyogo/*     /Hyogo/:splat     301
 /nara/*      /Nara/:splat      301
+/fukuoka/*   /Fukuoka/:splat   301
+/aichi/*     /Aichi/:splat     301
