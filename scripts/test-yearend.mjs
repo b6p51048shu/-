@@ -254,5 +254,49 @@ const mPause = nenmatsu.wards.Minato.pause;
 console.log(`\n港区 ${mArea.area}: 12/31=${JSON.stringify(getGarbageLabelsOnDate(mArea, D("2026-12-31"), mPause))} 1/4=${JSON.stringify(getGarbageLabelsOnDate(mArea, D("2027-01-04"), mPause))}`);
 check("実データ 港区: 12/31 は品目なし", getGarbageLabelsOnDate(mArea, D("2026-12-31"), mPause), []);
 
+// ── 12. 実データ: 公式の文から導いた休止期間の5区市（2026-12-09。gomicale/nenmatsu_2026/build_2026.py の DERIVED_PAUSE）──
+// エリアページと同じく、見極め（isPauseUsable）に通った区市だけ休止期間を渡す
+function realArea(slug, areaSlug) {
+  const ward = JSON.parse(readFileSync(join(ROOT, "public", "data", "wards", `${slug}.json`), "utf-8"));
+  const area = ward.areas.find((a) => a.slug === areaSlug);
+  if (!area) throw new Error(`${slug} に ${areaSlug} がありません`);
+  const w = nenmatsu.wards[slug];
+  return { area, pause: isPauseUsable(slug, w, nenmatsu.season) ? w.pause : null };
+}
+const labelsOn = ({ area, pause }, iso) => getGarbageLabelsOnDate(area, D(iso), pause);
+const derived = { Koto: ["2026-12-31", "2027-01-03"], Adachi: ["2026-12-31", "2027-01-03"], Kodaira: ["2026-12-30", "2027-01-03"], Setagaya: ["2026-12-31", "2027-01-03"], Mitaka: ["2026-12-30", "2027-01-03"] };
+for (const [slug, [from, to]] of Object.entries(derived)) {
+  const w = nenmatsu.wards[slug];
+  check(`実データ ${slug}: 休止期間は ${from}〜${to}`, w.pause, { from, to });
+  check(`実データ ${slug}: 機械の確かめの食い違いなし`, findPauseConflicts(w, nenmatsu.season), []);
+  check(`実データ ${slug}: 休止期間による非表示の対象`, isPauseUsable(slug, w, nenmatsu.season), true);
+}
+// 江東区 有明（燃やすごみ 月・木／容器包装プラ 水）
+const kotoAriake = realArea("Koto", "Ariake");
+check("実データ 江東区 有明: 12/30(水) は容器包装プラスチックが出る", labelsOn(kotoAriake, "2026-12-30").length > 0, true);
+check("実データ 江東区 有明: 12/31(木) は品目なし（毎週木の燃やすごみを出さない）", labelsOn(kotoAriake, "2026-12-31"), []);
+check("実データ 江東区 有明: 1/4(月) は燃やすごみが出る", labelsOn(kotoAriake, "2027-01-04"), ["燃やすごみ"]);
+check("実データ 江東区 有明: 休止期間なしなら 12/31(木) は燃やすごみ（従来の表示）", getGarbageLabelsOnDate(kotoAriake.area, D("2026-12-31")), ["燃やすごみ"]);
+// 足立区 足立1〜4丁目（燃やすごみ 月・木）
+const adachi1 = realArea("Adachi", "Adachi1~-4");
+check("実データ 足立区: 12/31(木) は品目なし", labelsOn(adachi1, "2026-12-31"), []);
+check("実データ 足立区: 1/4(月) は燃やすごみが出る", labelsOn(adachi1, "2027-01-04").length > 0, true);
+// 小平市 学園東町（燃やすごみ 火・金／容器包装プラ 水）
+const kodairaG = realArea("Kodaira", "Gakuenhigashichou");
+check("実データ 小平市 学園東町: 12/29(火) は出る", labelsOn(kodairaG, "2026-12-29").length > 0, true);
+check("実データ 小平市 学園東町: 12/30(水) は品目なし（毎週水の品目を出さない）", labelsOn(kodairaG, "2026-12-30"), []);
+check("実データ 小平市 学園東町: 1/1(金) は品目なし", labelsOn(kodairaG, "2027-01-01"), []);
+// 世田谷区 赤堤（可燃 水・土／資源 木）
+const setagayaA = realArea("Setagaya", "Akatsutsumi-1-3~5");
+check("実データ 世田谷区 赤堤: 12/30(水) は可燃ごみが出る", labelsOn(setagayaA, "2026-12-30").length > 0, true);
+check("実データ 世田谷区 赤堤: 12/31(木) は品目なし", labelsOn(setagayaA, "2026-12-31"), []);
+check("実データ 世田谷区 赤堤: 1/2(土) は品目なし", labelsOn(setagayaA, "2027-01-02"), []);
+// 三鷹市 井の頭全域（燃やせるごみ 火・金／容器包装プラ 水）
+const mitakaI = realArea("Mitaka", "Inogashirazen'iki");
+check("実データ 三鷹市 井の頭: 12/29(火) は出る", labelsOn(mitakaI, "2026-12-29").length > 0, true);
+check("実データ 三鷹市 井の頭: 12/30(水) は品目なし", labelsOn(mitakaI, "2026-12-30"), []);
+// 台東区は導いていない（開始日しか書かれていない）
+check("実データ 台東区: 休止期間なし", nenmatsu.wards.Taito.pause, null);
+
 console.log(`\n結果: ${passed} 件 OK、${failed} 件 NG`);
 process.exit(failed > 0 ? 1 : 0);

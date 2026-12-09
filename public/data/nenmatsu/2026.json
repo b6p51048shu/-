@@ -119,7 +119,10 @@
   },
   "Koto": {
    "status": "published",
-   "pause": null,
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
    "last_day": "2026-12-30",
    "restart": "2027-01-04",
    "area_dependent": true,
@@ -181,7 +184,10 @@
   },
   "Setagaya": {
    "status": "published",
-   "pause": null,
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
    "last_day": null,
    "restart": "2027-01-04",
    "area_dependent": true,
@@ -333,7 +339,10 @@
   },
   "Adachi": {
    "status": "published",
-   "pause": null,
+   "pause": {
+    "from": "2026-12-31",
+    "to": "2027-01-03"
+   },
    "last_day": "2026-12-30",
    "restart": "2027-01-04",
    "area_dependent": true,
@@ -441,7 +450,10 @@
   },
   "Mitaka": {
    "status": "published",
-   "pause": null,
+   "pause": {
+    "from": "2026-12-30",
+    "to": "2027-01-03"
+   },
    "last_day": null,
    "restart": "2027-01-04",
    "area_dependent": true,
@@ -605,7 +617,10 @@
   },
   "Kodaira": {
    "status": "published",
-   "pause": null,
+   "pause": {
+    "from": "2026-12-30",
+    "to": "2027-01-03"
+   },
    "last_day": "2026-12-29",
    "restart": "2027-01-04",
    "area_dependent": true,

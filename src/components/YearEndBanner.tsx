@@ -31,7 +31,7 @@ export default function YearEndBanner({ info }: { info: YearEndInfo }) {
     <div className="yearend-banner" role="note">
       <p className="yearend-banner-title">
         {kind === "pause" && info.pause
-          ? `📢 ${info.wardName}は ${pauseRangeText(info.pause)} は収集がお休みです。`
+          ? `📢 ${info.wardName}のごみ収集は、${pauseRangeText(info.pause)} がお休みです。`
           : "📢 年末年始は収集日が変わることがあります。公式のお知らせを確認してください。"}
       </p>
       <p className="yearend-banner-links">
