@@ -18,7 +18,6 @@ const COVERED_PREFS = coveredPrefSlugs(prefsWithData());
 const COVERED_NAMES = prefShortNameList(COVERED_PREFS);
 const SITE_DESCRIPTION = `${COVERED_NAMES}（${prefGroupLabel(COVERED_PREFS)}・${municipalityCount()}自治体）のごみ収集日を地域別に検索。燃やすごみ・資源ごみ・プラスチックの収集曜日を今すぐ確認。GPS対応・無料。`;
 const SITE_SHORT_DESCRIPTION = `${COVERED_NAMES}のごみ収集日を地域別に検索。GPS対応・無料。`;
-const FOOTER_COPY = `© 2026 ゴミの日.com — ${COVERED_NAMES}のごみ収集日カレンダー`;
 
 export const metadata: Metadata = {
   title: {
@@ -142,7 +141,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="site-main">{children}</main>
           <footer className="site-footer">
             <div className="footer-inner">
-              <p className="footer-copy">{FOOTER_COPY}</p>
+              <p className="footer-copy">{chrome.footerCopy}</p>
               <p className="footer-note">{chrome.footerNote}</p>
               <p className="footer-links">
                 <a href="/items/">品目別の捨て方</a>

@@ -34,7 +34,9 @@ export type NenmatsuWard = {
   /**
    * 要確認の期間（任意・2026-12-09）。公式に「この期間は通常と違う」と書かれている区市だけにある
    * （例: 神戸市の「年末の特別収集」12/29〜12/31）。根拠は gomicale/nenmatsu_2026/build_2026.py の IRREGULAR。
-   * エリアページで、この期間の日に「通常と異なる場合があります」と出す（品目は消さない）。src/lib/yearEnd.ts 参照
+   * 使える休止期間の直前に隣り合う期間だけ（irregular.to の翌日 = pause.from。build_2026.py とテストで確かめる）。
+   * エリアページで、この期間の日は決まりから出る品目を出さず「公式のお知らせで確認してください」と出す
+   * （日付で明示された品目は出す）。src/lib/yearEnd.ts 参照
    */
   irregular?: { from: string; to: string } | null;
 };

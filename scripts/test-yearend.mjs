@@ -50,6 +50,9 @@ const {
   isCautionDay,
   pauseRangeText,
   effectivePause,
+  hiddenItemsPeriod,
+  isExplicitCautionAdjacent,
+  isExplicitCautionHiddenDay,
   findPauseConflicts,
   isPauseUsable,
   PAUSE_EXCLUDED,
@@ -336,7 +339,7 @@ check("実データ 稲城市 大丸: 12/31(木) は品目なし", labelsOn(inag
 check("実データ 稲城市 大丸: 1/4(月) は燃えるごみが出る", labelsOn(inagiD, "2027-01-04").includes("燃えるごみ"), true);
 // 神戸市中央区 相生町1丁目（燃えるごみ 火・金）
 const kobeA = realArea("Kobe-Chuo", "Aioichou-1");
-check("実データ 神戸市中央区 相生町1丁目: 12/29(火) は出る", labelsOn(kobeA, "2026-12-29").length > 0, true);
+check("実データ 神戸市中央区 相生町1丁目: 休止期間だけなら 12/29(火) は出る（ページでは要確認の期間も渡すので出ない。14-9）", labelsOn(kobeA, "2026-12-29").length > 0, true);
 check("実データ 神戸市中央区 相生町1丁目: 1/1(金) は品目なし", labelsOn(kobeA, "2027-01-01"), []);
 check("実データ 神戸市中央区 相生町1丁目: 1/5(火) は出る", labelsOn(kobeA, "2027-01-05").length > 0, true);
 // 札幌市東区 伏古（燃やせるごみ 月・木）
@@ -395,8 +398,8 @@ const cautionSchedule = {
 check("要確認の日でも dates の品目は出る（12/31）", getGarbageLabelsOnDate(cautionSchedule, D("2026-12-31"), effectivePause(noInfo)), ["年末の特別収集"]);
 check("要確認の日でも決まりの品目は消さない（12/29(火)）", getGarbageLabelsOnDate(cautionSchedule, D("2026-12-29"), effectivePause(noInfo)), ["燃やすごみ"]);
 // 14-7. 帯
-check("帯の文: irregular を明示した区市", bannerCautionText(kobeLike), "12/29(火)〜1/3(日) は通常と異なります。");
-check("帯の文: 1日だけの irregular", bannerCautionText({ ...kobeLike, caution: { from: "2026-12-31", to: "2026-12-31" } }), "12/31(木) は通常と異なります。");
+check("帯の文: irregular を明示した区市", bannerCautionText(kobeLike), "12/29(火)〜1/3(日) の収集は公式のお知らせで確認してください。");
+check("帯の文: 1日だけの irregular", bannerCautionText({ ...kobeLike, caution: { from: "2026-12-31", to: "2026-12-31" } }), "12/31(木) の収集は公式のお知らせで確認してください。");
 check("帯の文: 既定の期間の区市は足さない", bannerCautionText(noInfo), null);
 check("帯の文: 港区のような区市（要確認なし）は足さない", bannerCautionText(info), null);
 check("pauseRangeText: 1日だけ", pauseRangeText({ from: "2026-12-31", to: "2026-12-31" }), "12/31(木)");
@@ -422,6 +425,13 @@ for (const [slug, [from, to]] of Object.entries(irrExpected)) {
   check(`実データ ${slug}: irregular は ${from}〜${to}`, w.irregular, { from, to });
   check(`実データ ${slug}: irregular は休止期間と重ならない`, !w.pause || to < w.pause.from || from > w.pause.to, true);
 }
+// 守り: irregular のある区市は、(a) 使える休止期間がある (b) irregular.to の翌日 = pause.from（隣り合う）。
+// 外れたら NG（gomicale/nenmatsu_2026/build_2026.py の apply_irregular でも止める）
+for (const [slug, w] of Object.entries(nenmatsu.wards).filter(([, w]) => w.irregular)) {
+  check(`守り ${slug}: irregular があるなら使える休止期間がある`, Boolean(w.pause) && isPauseUsable(slug, w, nenmatsu.season), true);
+  const next = parseISODate(w.irregular.to) ? formatISODate(addDaysYMD(D(w.irregular.to), 1)) : null;
+  check(`守り ${slug}: irregular の終わり ${w.irregular.to} の翌日が休止期間の始まり`, next, w.pause?.from ?? "(休止期間なし)");
+}
 // 実データの区市の数（既定・明示・無し）
 const startYear = Number(nenmatsu.season.split("-")[0]);
 const endYear = Number(nenmatsu.season.split("-")[1]);
@@ -445,7 +455,7 @@ check("実データ 神戸市中央区: 12/28 は要確認ではない", isCauti
 check("実データ 神戸市中央区: 12/29・12/31 は要確認", [isCautionDay(kobeInfo, D("2026-12-29")), isCautionDay(kobeInfo, D("2026-12-31"))], [true, true]);
 check("実データ 神戸市中央区: 1/1 は休み", [isCautionDay(kobeInfo, D("2027-01-01")), lib.isHiddenPauseDay(kobeInfo, D("2027-01-01"))], [false, true]);
 check("実データ 神戸市中央区 相生町1丁目: 12/31(木) は決まりの品目なし（要確認の案内だけ）", labelsOn(kobeA, "2026-12-31"), []);
-check("実データ 神戸市中央区: 帯の文", bannerCautionText(kobeInfo), "12/29(火)〜12/31(木) は通常と異なります。");
+check("実データ 神戸市中央区: 帯の文", bannerCautionText(kobeInfo), "12/29(火)〜12/31(木) の収集は公式のお知らせで確認してください。");
 check("実データ 神戸市中央区: 12/20 は帯を出す", bannerKindOn(kobeInfo, D("2026-12-20")), "pause");
 // 港区: 使える休止期間があり irregular なし → 要確認なし（いまの表示のまま）
 const minatoInfo = realInfo("Minato");
@@ -458,6 +468,120 @@ const kunitachiInfo = realInfo("Kunitachi");
 check("実データ 国立市: 12/31 は要確認・1/1 は休み", [isCautionDay(kunitachiInfo, D("2026-12-31")), isCautionDay(kunitachiInfo, D("2027-01-01")), lib.isHiddenPauseDay(kunitachiInfo, D("2027-01-01"))], [true, false, true]);
 // 蕨市: 休止期間はあるが外した区市 → 既定の期間
 check("実データ 蕨市: 既定の要確認の期間", realInfo("Warabi").caution, { from: "2026-12-29", to: "2027-01-03" });
+
+// ── 15. 明示の要確認の日（irregular）は、決まりから出る品目を出さない（2026-12-09 の直し）──
+// 15-1. 期間の決め方
+const adjInfo = { ...info, pause: { from: "2027-01-01", to: "2027-01-03" }, hideInPause: true, caution: { from: "2026-12-29", to: "2026-12-31" }, cautionExplicit: true, cautionNote: null };
+check("品目を出さない期間: 隣り合う irregular は irregular.from〜pause.to", hiddenItemsPeriod(adjInfo), { from: "2026-12-29", to: "2027-01-03" });
+check("品目を出さない期間: 隣り合っていない irregular は休止期間のまま", hiddenItemsPeriod({ ...adjInfo, caution: { from: "2026-12-29", to: "2026-12-30" } }), { from: "2027-01-01", to: "2027-01-03" });
+check("品目を出さない期間: 休止期間を使わない区市は null（irregular だけでは消さない）", hiddenItemsPeriod({ ...adjInfo, hideInPause: false }), null);
+check("品目を出さない期間: 既定の要確認の区市は null", hiddenItemsPeriod(noInfo), null);
+check("品目を出さない期間: 港区のような区市は休止期間のまま", hiddenItemsPeriod(info), PAUSE);
+check("品目を出さない期間: info が無ければ null", hiddenItemsPeriod(null), null);
+check("隣り合い: adjInfo", isExplicitCautionAdjacent(adjInfo), true);
+check("隣り合い: 既定の区市は対象外", isExplicitCautionAdjacent(noInfo), false);
+// 15-2. 今日/明日・カレンダーと同じ判定（getGarbageLabelsOnDate に hiddenItemsPeriod を渡す）
+const explicitSchedule = {
+  area: "テスト", slug: "t",
+  burnable: "火・金", burnable_parsed: { type: "weekly", days: [2, 5] },
+  recyclable: "木", recyclable_parsed: { type: "weekly", days: [4] },
+  unburnable: "第5火", unburnable_parsed: { type: "nth", days: [2], weeks: [5] },
+  extras: [{ label: "年末の特別収集", value: "12/30", parsed: { type: "dates", dates: ["2026-12-30"] } }],
+};
+const hp = hiddenItemsPeriod(adjInfo);
+check("明示の日 12/29(火): 毎週・第n の品目は出さない", getGarbageLabelsOnDate(explicitSchedule, D("2026-12-29"), hp), []);
+check("明示の日 12/30(水): dates の品目は出す", getGarbageLabelsOnDate(explicitSchedule, D("2026-12-30"), hp), ["年末の特別収集"]);
+check("明示の日 12/31(木): 毎週木の品目は出さない", getGarbageLabelsOnDate(explicitSchedule, D("2026-12-31"), hp), []);
+check("明示の日 12/31: 要確認の日（休みではない）", [isCautionDay(adjInfo, D("2026-12-31")), lib.isHiddenPauseDay(adjInfo, D("2026-12-31")), isExplicitCautionHiddenDay(adjInfo, D("2026-12-31"))], [true, false, true]);
+check("休止期間 1/1(金): 品目なし・休みの日・要確認ではない", [getGarbageLabelsOnDate(explicitSchedule, D("2027-01-01"), hp), isCautionDay(adjInfo, D("2027-01-01")), lib.isHiddenPauseDay(adjInfo, D("2027-01-01"))], [[], false, true]);
+check("前の日 12/25(金): ふつうに出る", getGarbageLabelsOnDate(explicitSchedule, D("2026-12-25"), hp), ["燃やすごみ"]);
+check("後の日 1/5(火): ふつうに出る", getGarbageLabelsOnDate(explicitSchedule, D("2027-01-05"), hp), ["燃やすごみ"]);
+check("隔週・n日ごとも明示の日は出さない", [
+  isCollectionDay({ type: "biweekly", days: [2], anchor: "2026-12-29" }, D("2026-12-29"), hp),
+  isCollectionDay({ type: "cycle", interval: 3, anchor: "2026-12-28" }, D("2026-12-31"), hp),
+  isCollectionDay({ type: "cycle", interval: 3, anchor: "2026-12-28" }, D("2026-12-28"), hp),
+], [false, false, true]);
+// 15-3. 既定の要確認の日は品目を出す（いまのまま）
+check("既定の日 12/29(火): 品目はそのまま", getGarbageLabelsOnDate(explicitSchedule, D("2026-12-29"), hiddenItemsPeriod(noInfo)), ["燃やすごみ", "燃やさないごみ"]);
+check("既定の日 12/29: 明示の文ではない", isExplicitCautionHiddenDay(noInfo, D("2026-12-29")), false);
+
+// 15-4. .ics: 明示の日にも予定を書かない（EXDATE）。dates の品目は書き出す
+/** .ics の VEVENT を、[from, to] の日に起きる日付の一覧へ広げる（このサイトが書き出す RRULE の形だけ） */
+function icsOccurrences(ics, fromIso, toIso) {
+  const out = [];
+  const from = D(fromIso), to = D(toIso);
+  const ymd = (s) => ({ y: Number(s.slice(0, 4)), m: Number(s.slice(4, 6)), d: Number(s.slice(6, 8)) });
+  const BYDAY = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+  for (const ev of ics.split("BEGIN:VEVENT").slice(1)) {
+    const summary = /SUMMARY:(.*)\r\n/.exec(ev)[1];
+    const start = ymd(/DTSTART;TZID=Asia\/Tokyo:(\d{8})/.exec(ev)[1]);
+    const rr = /RRULE:(.*)\r\n/.exec(ev)?.[1] ?? null;
+    const ex = new Set(((/EXDATE;TZID=Asia\/Tokyo:(.*)\r\n/.exec(ev) ?? [])[1] ?? "").split(",").filter(Boolean).map((v) => v.slice(0, 8)));
+    const p = Object.fromEntries((rr ?? "").split(";").filter(Boolean).map((kv) => kv.split("=")));
+    for (let day = from; formatISODate(day) <= formatISODate(to); day = addDaysYMD(day, 1)) {
+      if (formatISODate(day) < formatISODate(start)) continue;
+      const key = formatISODate(day).replaceAll("-", "");
+      if (ex.has(key)) continue;
+      const wd = new Date(Date.UTC(day.y, day.m - 1, day.d)).getUTCDay();
+      const diff = Math.round((Date.UTC(day.y, day.m - 1, day.d) - Date.UTC(start.y, start.m - 1, start.d)) / 86400000);
+      let hit = false;
+      if (!rr) hit = diff === 0;
+      else if (p.FREQ === "WEEKLY") {
+        const days = p.BYDAY.split(",").map((b) => BYDAY.indexOf(b));
+        const interval = Number(p.INTERVAL ?? 1);
+        const wkst = BYDAY.indexOf(p.WKST ?? "MO");
+        const sw = (x) => Math.floor((x - ((new Date(Date.UTC(start.y, start.m - 1, start.d)).getUTCDay() - wkst + 7) % 7)) / 7);
+        hit = days.includes(wd) && ((sw(diff) % interval) + interval) % interval === 0;
+      } else if (p.FREQ === "MONTHLY") {
+        const nth = Math.floor((day.d - 1) / 7) + 1;
+        hit = p.BYDAY.split(",").some((b) => Number(b.slice(0, -2)) === nth && BYDAY.indexOf(b.slice(-2)) === wd);
+      } else if (p.FREQ === "DAILY") {
+        hit = diff % Number(p.INTERVAL ?? 1) === 0;
+      }
+      if (hit) out.push(`${formatISODate(day)} ${summary}`);
+    }
+  }
+  return out;
+}
+const icsExplicit = buildIcs("テスト区", "テスト", explicitSchedule, now("2026-12-20"), hp);
+check("ics(明示): 12/29〜1/3 に決まりの予定なし（dates の 12/30 だけ）", icsOccurrences(icsExplicit, "2026-12-29", "2027-01-03"), ["2026-12-30 年末の特別収集収集（テスト）"]);
+check("ics(明示): 12/29・12/31・1/1 を EXDATE で除く", ["20261229T080000", "20261231T080000", "20270101T080000"].every((d) => icsExplicit.includes(d)), true);
+check("ics(明示): 1/5(火) からはふつうに出る", icsOccurrences(icsExplicit, "2027-01-04", "2027-01-08").map((s) => s.slice(0, 10)).sort(), ["2027-01-05", "2027-01-07", "2027-01-08"]);
+const icsDefault = buildIcs("テスト区", "テスト", explicitSchedule, now("2026-12-20"), hiddenItemsPeriod(noInfo));
+check("ics(既定): 12/29 の予定はそのまま", icsOccurrences(icsDefault, "2026-12-29", "2026-12-29").length, 2);
+
+// 15-5. 実データ: irregular のある6区市の全エリアで、明示の日・休止期間に決まりの品目を出さない（今日/明日・カレンダー・.ics）
+for (const slug of Object.keys(irrExpected)) {
+  const ward = JSON.parse(readFileSync(join(ROOT, "public", "data", "wards", `${slug}.json`), "utf-8"));
+  const ri = realInfo(slug);
+  const period = hiddenItemsPeriod(ri);
+  check(`実データ ${slug}: 品目を出さない期間は irregular.from〜pause.to`, period, { from: ri.caution.from, to: ri.pause.to });
+  let shown = 0, before = 0, icsShown = 0;
+  for (const area of ward.areas) {
+    for (let day = D(ri.caution.from); formatISODate(day) <= ri.pause.to; day = addDaysYMD(day, 1)) {
+      shown += getGarbageLabelsOnDate(area, day, period).length;
+      before += getGarbageLabelsOnDate(area, day, effectivePause(ri)).length;
+    }
+    icsShown += icsOccurrences(buildIcs(slug, area.area, area, now("2026-12-20"), period), ri.caution.from, ri.pause.to).length;
+  }
+  check(`実データ ${slug}: ${ri.caution.from}〜${ri.pause.to} の品目（${ward.areas.length} エリア、直す前は ${before} 件）`, shown, 0);
+  check(`実データ ${slug}: .ics も ${ri.caution.from}〜${ri.pause.to} に予定なし`, icsShown, 0);
+  check(`実データ ${slug}: 直す前は明示の日に品目が出ていた（確かめの道具が効いている）`, before > 0, true);
+}
+// 実データの例
+const kobePeriod = hiddenItemsPeriod(kobeInfo);
+check("実データ 神戸市中央区 相生町1丁目: 12/29(火) は品目なし", getGarbageLabelsOnDate(kobeA.area, D("2026-12-29"), kobePeriod), []);
+check("実データ 神戸市中央区 相生町1丁目: 12/29 は明示の要確認の日", isExplicitCautionHiddenDay(kobeInfo, D("2026-12-29")), true);
+check("実データ 神戸市中央区 相生町1丁目: 12/25(金)・1/5(火) は出る", [getGarbageLabelsOnDate(kobeA.area, D("2026-12-25"), kobePeriod).length > 0, getGarbageLabelsOnDate(kobeA.area, D("2027-01-05"), kobePeriod).length > 0], [true, true]);
+const kobeIcs = buildIcs("神戸市中央区", "相生町1丁目", kobeA.area, now("2026-12-28"), kobePeriod);
+check("実データ 神戸市中央区 相生町1丁目: .ics(12/28) は 12/29〜1/3 に予定なし", icsOccurrences(kobeIcs, "2026-12-29", "2027-01-03"), []);
+check("実データ 神戸市中央区 相生町1丁目: .ics(12/28) の燃えるごみの1回目は 1/5", icsOccurrences(kobeIcs, "2027-01-04", "2027-01-05").some((s) => s.startsWith("2027-01-05")), true);
+// 千代田区 富士見一丁目～二丁目（既定。燃やすごみ 火・金）: 12/29(火) は品目がそのまま出る
+const chiyodaF = JSON.parse(readFileSync(join(ROOT, "public", "data", "wards", "Chiyoda.json"), "utf-8")).areas.find((a) => a.slug === "Fujimiitchoume~nichoume");
+check("実データ 千代田区 富士見: 12/29(火) は品目が出る（既定の要確認）", getGarbageLabelsOnDate(chiyodaF, D("2026-12-29"), hiddenItemsPeriod(chiyodaInfo)).length > 0, true);
+check("実データ 千代田区 富士見: 12/29 は既定の文", [isCautionDay(chiyodaInfo, D("2026-12-29")), isExplicitCautionHiddenDay(chiyodaInfo, D("2026-12-29"))], [true, false]);
+// 港区: 変わらない
+check("実データ 港区: 品目を出さない期間は休止期間のまま", hiddenItemsPeriod(minatoInfo), nenmatsu.wards.Minato.pause);
 
 console.log(`\n結果: ${passed} 件 OK、${failed} 件 NG`);
 process.exit(failed > 0 ? 1 : 0);

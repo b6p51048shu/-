@@ -7,11 +7,14 @@
 //
 // 日付・曜日・年はすべてデータから出す（直書きしない）。休みの日付を推測で補わない。
 //
-// 要確認の期間（2026-12-09 追加）: 年末年始に「通常と違うかもしれない日」。品目は消さず、確かめが要る日だと分かるようにする。
-// - 年末年始データの区市に irregular {from, to} があればその期間（公式に「通常と違う」と書かれた期間。根拠は build_2026.py）
-// - 無くて、使える休止期間（hideInPause）も無い区市は、既定で季節の 12/29〜1/3（行政機関の年末年始の休日の期間）
+// 要確認の期間（2026-12-09 追加）: 年末年始に「通常と違うかもしれない日」。確かめが要る日だと分かるようにする。
+// - 年末年始データの区市に irregular {from, to} があればその期間（公式に「通常と違う」と書かれた期間。根拠は build_2026.py）。
+//   irregular は使える休止期間の直前に隣り合う（irregular.to の翌日 = pause.from）区市だけに付ける（build_2026.py とテストで確かめる）。
+//   この日は、決まり（毎週・第n・隔週・周期）から出る品目を出さない（休止期間と同じ扱い。hiddenItemsPeriod）。
+// - 無くて、使える休止期間（hideInPause）も無い区市は、既定で季節の 12/29〜1/3（行政機関の年末年始の休日の期間）。
+//   既定の期間では品目は消さず、日に印を付けるだけ
 // - 休止期間（休みと出す日）と重なる日は休みが優先（要確認にしない）
-// - 日付で明示された品目（dates）は公式の日付なので、要確認の日でもふつうに出す（品目の出し方は変えない。日に印を付けるだけ）
+// - 日付で明示された品目（dates）は公式の日付なので、要確認の日でもふつうに出す
 
 import { addDaysYMD, diffDaysYMD, isInPause, parseISODate, type PausePeriod, type YMD } from "./garbageSchedule";
 
@@ -108,9 +111,37 @@ export function effectivePause(info: YearEndInfo | null | undefined): PausePerio
   return info && info.hideInPause && info.pause ? info.pause : null;
 }
 
-/** ymd が「決まりから出る品目を出さない」休止期間の中か */
+/** ymd が休止期間（休みと出す日）の中か。明示の要確認の日は含まない（それは isCautionDay） */
 export function isHiddenPauseDay(info: YearEndInfo | null | undefined, ymd: YMD): boolean {
   return isInPause(ymd, effectivePause(info));
+}
+
+/** 明示の要確認の期間（irregular）が、使える休止期間の直前に隣り合っているか（irregular.to の翌日 = pause.from） */
+export function isExplicitCautionAdjacent(info: YearEndInfo | null | undefined): boolean {
+  const pause = effectivePause(info);
+  if (!pause || !info?.cautionExplicit || !info.caution) return false;
+  const cTo = parseISODate(info.caution.to);
+  const pFrom = parseISODate(pause.from);
+  const cFrom = parseISODate(info.caution.from);
+  if (!cTo || !pFrom || !cFrom || diffDaysYMD(cTo, cFrom) < 0) return false;
+  return diffDaysYMD(pFrom, cTo) === 1;
+}
+
+/**
+ * 決まり（毎週・第n・隔週・周期）から出る品目を出さない期間（今日/明日・カレンダー・.ics に渡す）。
+ * - 使える休止期間があり、明示の要確認の期間（irregular）がその直前に隣り合っていれば irregular.from 〜 pause.to
+ *   （公式に「通常と違う」と書かれた日は、いつもの曜日の品目を出さない。日付で明示された品目は出す）
+ * - それ以外は休止期間（effectivePause）のまま。既定の要確認の期間（12/29〜1/3）では品目を消さない
+ */
+export function hiddenItemsPeriod(info: YearEndInfo | null | undefined): PausePeriod | null {
+  const pause = effectivePause(info);
+  if (!pause || !info?.caution || !isExplicitCautionAdjacent(info)) return pause;
+  return { from: info.caution.from, to: pause.to };
+}
+
+/** ymd が明示の要確認の日で、いつもの品目を出さない日か */
+export function isExplicitCautionHiddenDay(info: YearEndInfo | null | undefined, ymd: YMD): boolean {
+  return isCautionDay(info, ymd) && isInPause(ymd, hiddenItemsPeriod(info));
 }
 
 /** 帯の出し方 */
@@ -159,8 +190,10 @@ export function bannerKindOn(info: YearEndInfo, today: YMD): BannerKind | null {
 
 /**
  * 帯の「お休み」の文のあとに足す文（休止期間の日付を出す帯で、irregular のある区市だけ）。
- * 例: 「12/29(火)〜12/31(木) は通常と異なります。」
+ * 例: 「12/29(火)〜12/31(木) の収集は公式のお知らせで確認してください。」
  */
 export function bannerCautionText(info: YearEndInfo): string | null {
-  return info.cautionExplicit && info.caution ? `${pauseRangeText(info.caution)} は通常と異なります。` : null;
+  return info.cautionExplicit && info.caution
+    ? `${pauseRangeText(info.caution)} の収集は公式のお知らせで確認してください。`
+    : null;
 }

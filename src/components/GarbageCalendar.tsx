@@ -10,7 +10,14 @@ import {
   parseISODate,
   type PausePeriod,
 } from "@/lib/garbageSchedule";
-import { effectivePause, isCautionDay, isHiddenPauseDay, pauseRangeText, type YearEndInfo } from "@/lib/yearEnd";
+import {
+  hiddenItemsPeriod,
+  isCautionDay,
+  isExplicitCautionAdjacent,
+  isHiddenPauseDay,
+  pauseRangeText,
+  type YearEndInfo,
+} from "@/lib/yearEnd";
 
 type Props = {
   wardName: string;
@@ -109,8 +116,9 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn,
   const year = today.y + Math.floor(shifted / 12);
   const month = (((shifted % 12) + 12) % 12) + 1;
 
-  // 年末年始の休止期間（使ってよいと確かめた区市だけ）。期間の日は、決まりから出る品目を載せない（dates の品目は載せる）
-  const pause = effectivePause(yearEnd);
+  // 年末年始の休止期間（使ってよいと確かめた区市だけ）と、その直前に公式に「通常と違う」と書かれた期間（irregular）。
+  // 期間の日は、決まりから出る品目を載せない（dates の品目は載せる）
+  const pause = useMemo(() => hiddenItemsPeriod(yearEnd), [yearEnd]);
 
   const calendarData = useMemo(() => {
     const map: Record<number, GarbageEvent[]> = {};
@@ -233,7 +241,9 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn,
           <span className="cal-legend-item cal-legend-caution">
             <span className="cal-legend-badge cal-caution-badge">要確認</span>
             <span style={{ fontSize: ".8rem", color: "var(--gray-600)" }}>
-              年末年始（{pauseRangeText(yearEnd.caution)}）は通常と異なる場合があります。公式のお知らせで確認してください
+              {isExplicitCautionAdjacent(yearEnd)
+                ? `年末年始（${pauseRangeText(yearEnd.caution)}）は通常の収集日を表示していません。公式のお知らせで確認してください`
+                : `年末年始（${pauseRangeText(yearEnd.caution)}）は通常と異なる場合があります。公式のお知らせで確認してください`}
             </span>
           </span>
         )}
