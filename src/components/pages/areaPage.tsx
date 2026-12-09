@@ -101,7 +101,11 @@ export function createAreaPage(pref: PrefSlug) {
     // この場合はカレンダーを描画せず、公式の収集日案内ページへ誘導する
     const hasAnySchedule = (["burnable","unburnable","recyclable","plastic","pet","oversized"] as const).some(
       (k) => typeof schedule[k] === "string" && (schedule[k] as string).trim() !== ""
-    );
+    ) || (schedule.extras ?? []).some((e) => (e.value ?? "").trim() !== "");
+
+    // 追加の品目（extras。2026-12）。表にはすべて出し、今日/明日・カレンダー・ics には parsed があるものだけ出る。
+    // title・description・JSON-LD には入れない。extras の無い区市（既存の105自治体）は何も出ない。
+    const extras = (schedule.extras ?? []).filter((e) => (e.value ?? "").trim() !== "");
 
     // unknown_parsed があれば公式URLリンクを表示するか判定
     const hasUnknown = (["burnable","unburnable","recyclable","plastic","pet"] as const).some(
@@ -154,6 +158,16 @@ export function createAreaPage(pref: PrefSlug) {
             {areaName}のごみ収集日カレンダー
             <span className="area-page-ward">{wardName}</span>
           </h1>
+
+          {/* エリアの範囲（町名・番地・自治会の一覧など。データにある区市だけ） */}
+          {schedule.area_detail && (
+            <p
+              className="area-detail"
+              style={{ color: "var(--gray-600)", fontSize: ".9rem", lineHeight: 1.8, margin: "0 0 1.25rem", overflowWrap: "anywhere", wordBreak: "normal" }}
+            >
+              このエリアの範囲: {schedule.area_detail}
+            </p>
+          )}
 
           {/* 収集日データが無い地域：公式の収集日案内へ誘導 */}
           {!hasAnySchedule && (
@@ -210,6 +224,33 @@ export function createAreaPage(pref: PrefSlug) {
 
           {/* カレンダー同期 */}
           <IcsButton wardName={wardName} areaName={areaName} schedule={schedule} />
+
+          {/* 品目ごとの収集日の表（追加の品目 extras がある区市だけ。5つの枠の下に extras の行を足す） */}
+          {extras.length > 0 && (
+            <section style={{ margin: "2rem 0" }}>
+              <h2 className="section-title">{areaName}の品目ごとの収集日</h2>
+              <div className="price-table-wrap">
+                <table className="price-table">
+                  <tbody>
+                    {scheduleItems
+                      .filter(({ key }) => key !== "oversized" && schedule[key])
+                      .map(({ key, label }) => (
+                        <tr key={key}>
+                          <th scope="row">{label}</th>
+                          <td>{schedule[key]}</td>
+                        </tr>
+                      ))}
+                    {extras.map((e, i) => (
+                      <tr key={`extra-${i}`}>
+                        <th scope="row">{e.label}</th>
+                        <td>{e.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
           </>
           )}
 
@@ -234,6 +275,23 @@ export function createAreaPage(pref: PrefSlug) {
                     {wardName}の粗大ごみ申し込み（公式）→
                   </a>
                 )}
+              </div>
+            </div>
+          )}
+
+          {/* 粗大ごみの案内先が無い区市（oversized_url も oversized_detail も無い。例: 柏市は地域で申込先が違う）:
+              ページは作らず、公式サイトでの確認に倒す。既存の105自治体はどれかを持っているので出ない */}
+          {!wardInfo?.oversized_detail && !wardInfo?.oversized_url && wardInfo?.info_url && (
+            <div className="oversized-notice">
+              <span className="oversized-notice-icon" aria-hidden="true">🪑</span>
+              <div className="oversized-notice-body">
+                <p className="oversized-notice-title">粗大ごみの出し方</p>
+                <p className="oversized-notice-text">
+                  {wardName}の粗大ごみは事前の申し込みが必要な場合が多く、収集日カレンダーには表示されません。申し込み先・手数料は{wardName}の公式サイトで確認してください。
+                </p>
+                <a href={wardInfo.info_url} target="_blank" rel="noopener noreferrer" className="oversized-notice-link">
+                  {wardName}公式サイトで確認 →
+                </a>
               </div>
             </div>
           )}

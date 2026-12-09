@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import wardIndex from "../../public/data/ward-index.json";
 import regionIndex from "../../public/data/region-index.json";
 import wardSlugIndex from "../../public/data/ward-slug-index.json";
-import { PREFS } from "@/lib/prefs";
+import { PREFS, PREF_DISPLAY_ORDER, prefGroupLabel, prefShortName } from "@/lib/prefs";
 import type { PrefSlug } from "@/lib/prefs";
 
 type WardIndexEntry = {
@@ -20,20 +20,23 @@ const regionData = regionIndex as Record<string, Record<string, string[]>>;
 const wardSlugData = wardSlugIndex as unknown as Record<string, { name: string; pref: string }>;
 const WARD_NAMES = Object.keys(wardIndexData);
 
-/** ドロップダウン・対応エリアの表示順（東京→神奈川→千葉→埼玉） */
-const PREF_ORDER: PrefSlug[] = ["Tokyo", "Kanagawa", "Chiba", "Saitama"];
-/** optgroupラベル用の短い県名（「東京都」ではなく「東京」）*/
-const PREF_SHORT_NAME: Record<PrefSlug, string> = {
-  Tokyo: "東京",
-  Kanagawa: "神奈川",
-  Chiba: "千葉",
-  Saitama: "埼玉",
-};
+/** ドロップダウン・対応エリアの表示順（東京→神奈川→千葉→埼玉→あとは prefs.ts に足した順。県が増えたら自動で増える） */
+const PREF_ORDER: PrefSlug[] = PREF_DISPLAY_ORDER;
 
-/** optgroupのラベル。県をまたいで同名になりうる汎用グループ名（23区・市部）だけ県名を前置して曖昧さを解消する */
+/** 従来の1都3県（この4県だけのときは、対象エリアの文を従来どおりの文にする） */
+const LEGACY_PREFS: PrefSlug[] = ["Tokyo", "Kanagawa", "Chiba", "Saitama"];
+
+/** 「今後は〜への対応エリア拡大を検討」に挙げる主要都市（その県を収録したら文から外す） */
+const PLANNED_CITIES: { pref: string; city: string }[] = [
+  { pref: "Osaka", city: "大阪" },
+  { pref: "Aichi", city: "名古屋" },
+  { pref: "Fukuoka", city: "福岡" },
+];
+
+/** optgroupのラベル。県をまたいで同名になりうる汎用グループ名（23区・市部・町村）だけ県名を前置して曖昧さを解消する */
 function groupLabel(pref: PrefSlug, groupName: string): string {
-  if (groupName === "23区" || groupName === "市部") {
-    return `${PREF_SHORT_NAME[pref]}${groupName}`;
+  if (groupName === "23区" || groupName === "市部" || groupName === "町村") {
+    return `${prefShortName(pref)}${groupName}`;
   }
   return groupName;
 }
@@ -165,6 +168,14 @@ export default function TopPage() {
   const totalMunicipalities = prefLinks.reduce((sum, p) => sum + p.count, 0);
   const countByPref = Object.fromEntries(prefLinks.map((p) => [p.pref, p.count])) as Partial<Record<PrefSlug, number>>;
 
+  // 本文の県名の並び（収録している県だけ。従来の4県だけなら「東京・神奈川・千葉・埼玉」「1都3県」で従来と同じ文）
+  const coveredPrefs = prefLinks.map((p) => p.pref);
+  const coveredShortNames = coveredPrefs.map((p) => prefShortName(p)).join("・");
+  const coveredGroupLabel = prefGroupLabel(coveredPrefs);
+  const isLegacyCoverage =
+    coveredPrefs.length === LEGACY_PREFS.length && LEGACY_PREFS.every((p) => coveredPrefs.includes(p));
+  const plannedCities = PLANNED_CITIES.filter((c) => !(coveredPrefs as string[]).includes(c.pref)).map((c) => c.city);
+
   return (
     <>
       {/* ── Hero ── */}
@@ -174,7 +185,7 @@ export default function TopPage() {
           <img src="/raccoon.png" className="hero-raccoon" alt="" width={56} height={56} />
           ゴミの日.com
         </h1>
-        <p className="hero-sub">東京・神奈川・千葉・埼玉のごみ収集日・指定ごみ袋を地域別に検索</p>
+        <p className="hero-sub">{`${coveredShortNames}のごみ収集日・指定ごみ袋を地域別に検索`}</p>
 
         <div className="search-box">
           <h2>🔍 地域から調べる</h2>
@@ -313,7 +324,7 @@ export default function TopPage() {
           <h2 className="section-title">よくある質問</h2>
           <div className="faq-item">
             <p className="faq-q">Q. ゴミの日.comとは？</p>
-            <p className="faq-a">東京・神奈川・千葉・埼玉（1都3県）のごみ収集日を地域別に検索できる無料サービスです。燃やすごみ・燃やさないごみ・資源ごみ・プラスチックの収集曜日を一覧表示します。多摩地区では指定ごみ袋の種類・価格情報も確認できます。</p>
+            <p className="faq-a">{`${coveredShortNames}（${coveredGroupLabel}）のごみ収集日を地域別に検索できる無料サービスです。燃やすごみ・燃やさないごみ・資源ごみ・プラスチックの収集曜日を一覧表示します。多摩地区では指定ごみ袋の種類・価格情報も確認できます。`}</p>
           </div>
           <div className="faq-item">
             <p className="faq-q">Q. GPS機能はどのように使いますか？</p>
@@ -329,11 +340,17 @@ export default function TopPage() {
           </div>
           <div className="faq-item">
             <p className="faq-q">Q. 対象エリアはどこですか？</p>
-            <p className="faq-a">
-              東京都（23区・多摩地区）・神奈川県・千葉県・埼玉県の1都3県、計{totalMunicipalities}自治体
-              （東京{countByPref.Tokyo ?? 0}・神奈川{countByPref.Kanagawa ?? 0}・千葉{countByPref.Chiba ?? 0}・埼玉{countByPref.Saitama ?? 0}）
-              に対応しています。今後は大阪・名古屋・福岡など主要都市への対応エリア拡大を検討しています。
-            </p>
+            {isLegacyCoverage ? (
+              <p className="faq-a">
+                東京都（23区・多摩地区）・神奈川県・千葉県・埼玉県の1都3県、計{totalMunicipalities}自治体
+                （東京{countByPref.Tokyo ?? 0}・神奈川{countByPref.Kanagawa ?? 0}・千葉{countByPref.Chiba ?? 0}・埼玉{countByPref.Saitama ?? 0}）
+                に対応しています。今後は大阪・名古屋・福岡など主要都市への対応エリア拡大を検討しています。
+              </p>
+            ) : (
+              <p className="faq-a">
+                {`${prefLinks.map((p) => (p.pref === "Tokyo" ? `${p.name}（23区・多摩地区）` : p.name)).join("・")}の${coveredGroupLabel}、計${totalMunicipalities}自治体（${prefLinks.map((p) => `${prefShortName(p.pref)}${p.count}`).join("・")}）に対応しています。${plannedCities.length > 0 ? `今後は${plannedCities.join("・")}など主要都市への対応エリア拡大を検討しています。` : "今後も対応エリアの拡大を検討しています。"}`}
+              </p>
+            )}
           </div>
         </section>
       </div>

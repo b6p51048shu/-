@@ -4,6 +4,7 @@ import { GOMI_ITEMS, ITEM_CATEGORIES, getItemBySlug } from "@/data/items";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import RecommerceAd from "@/components/RecommerceAd";
 import { PREFS, PREF_SLUGS } from "@/lib/prefs";
+import { prefsWithData } from "@/lib/data";
 
 type Props = { params: Promise<{ item: string }> };
 
@@ -141,7 +142,8 @@ export default async function ItemPage({ params }: Props) {
             {item.name}の分別区分は自治体によって異なります。お住まいの地域のルールとあわせてご確認ください。
           </p>
           <div className="area-list">
-            {PREF_SLUGS.map((slug) => (
+            {/* 収録している県だけ（収録0の県は出さない。県が増えたら自動で増える） */}
+            {PREF_SLUGS.filter((slug) => prefsWithData().has(slug)).map((slug) => (
               <a key={slug} href={`/${slug}/`} className="area-link">
                 {PREFS[slug]}のごみ収集日を見る
               </a>

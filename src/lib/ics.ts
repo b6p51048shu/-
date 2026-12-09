@@ -17,6 +17,7 @@ import {
   addDaysYMD,
   dayOfWeekYMD,
   diffDaysYMD,
+  getDatedExtras,
   isCollectionDay,
   isScheduleDeterminable,
   jstToday,
@@ -128,6 +129,8 @@ export function buildIcs(wardName: string, areaName: string, schedule: AreaSched
     { label: `${schedule.labels?.unburnable ?? "燃やさないごみ"}収集`, value: schedule.unburnable ?? "", parsed: schedule.unburnable_parsed },
     { label: `${schedule.labels?.recyclable ?? "資源ごみ"}収集`, value: schedule.recyclable ?? "", parsed: schedule.recyclable_parsed },
     { label: `${schedule.labels?.plastic ?? "プラスチック"}収集`, value: schedule.plastic ?? "", parsed: schedule.plastic_parsed },
+    // 追加の品目（extras）のうち parsed があるもの（2026-12。extras が無い区市は従来と同一）
+    ...getDatedExtras(schedule).map((e) => ({ label: `${e.label}収集`, value: e.value, parsed: e.parsed })),
   ].filter((e) => e.value);
 
   for (const { label, value, parsed } of entries) {

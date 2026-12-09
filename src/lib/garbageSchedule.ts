@@ -15,7 +15,7 @@
 //
 // 日付は「日本時間の年月日」（YMD）で扱う。内部の計算は Date.UTC で行い、
 // ブラウザやサーバーのタイムゾーンに影響されない。
-import type { AreaSchedule, ParsedSchedule } from "./data";
+import type { AreaSchedule, ExtraSchedule, ParsedSchedule } from "./data";
 
 /** 日本時間の年月日（m は 1〜12） */
 export type YMD = { y: number; m: number; d: number };
@@ -171,6 +171,29 @@ export function getGarbageKeysOnDate(schedule: AreaSchedule, ymd: YMD): GarbageK
 }
 
 /**
+ * 追加の品目（extras）のうち、日付で判定できるもの（parsed があり、判定できる型のもの）。
+ * 今日/明日・カレンダー・ics に出すのはこれだけ。parsed が無いものはエリアページの表にだけ出す。
+ */
+export function getDatedExtras(schedule: AreaSchedule): ExtraSchedule[] {
+  return (schedule.extras ?? []).filter(
+    (e) => (e.value ?? "").trim() !== "" && isScheduleDeterminable(e.parsed),
+  );
+}
+
+/**
+ * 指定日（日本時間の年月日）に収集がある品目の表示名。
+ * 5つの枠（labels 優先）→ 追加の品目（extras）の順。extras が無い区市は getGarbageKeysOnDate と同じ結果。
+ */
+export function getGarbageLabelsOnDate(schedule: AreaSchedule, ymd: YMD): string[] {
+  return [
+    ...getGarbageKeysOnDate(schedule, ymd).map((key) => garbageLabel(schedule, key)),
+    ...getDatedExtras(schedule)
+      .filter((e) => isCollectionDay(e.parsed, ymd))
+      .map((e) => e.label),
+  ];
+}
+
+/**
  * 起点日(anchor)の無い隔週で、日付を判定できない品目のキー。
  * エリアページで「隔週のため、収集する週は公式の収集カレンダーで確認してください」を出すのに使う。
  */
@@ -191,12 +214,12 @@ export function getTomorrowGarbageKeys(schedule: AreaSchedule, now: number = Dat
   return getGarbageKeysOnDate(schedule, addDaysYMD(jstToday(now), 1));
 }
 
-/** 今日収集があるごみ種別の表示名を返す（labels優先） */
+/** 今日収集があるごみ種別の表示名を返す（labels優先。追加の品目 extras も含む） */
 export function getTodayGarbage(schedule: AreaSchedule, now: number = Date.now()): string[] {
-  return getTodayGarbageKeys(schedule, now).map((key) => garbageLabel(schedule, key));
+  return getGarbageLabelsOnDate(schedule, jstToday(now));
 }
 
-/** 明日収集があるごみ種別の表示名を返す（labels優先） */
+/** 明日収集があるごみ種別の表示名を返す（labels優先。追加の品目 extras も含む） */
 export function getTomorrowGarbage(schedule: AreaSchedule, now: number = Date.now()): string[] {
-  return getTomorrowGarbageKeys(schedule, now).map((key) => garbageLabel(schedule, key));
+  return getGarbageLabelsOnDate(schedule, addDaysYMD(jstToday(now), 1));
 }

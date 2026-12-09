@@ -15,8 +15,7 @@ import { useEffect, useState } from "react";
 import {
   addDaysYMD,
   dayOfWeekYMD,
-  garbageLabel,
-  getGarbageKeysOnDate,
+  getGarbageLabelsOnDate,
   jstToday,
 } from "@/lib/garbageSchedule";
 import type { AreaSchedule } from "@/lib/data";
@@ -56,13 +55,14 @@ export default function TodayTomorrow({ schedule }: Props) {
     );
   }
 
-  // 今日・明日は日本時間の年月日で決め、収集の有無は isCollectionDay()（getGarbageKeysOnDate 経由）で判定する。
+  // 今日・明日は日本時間の年月日で決め、収集の有無は isCollectionDay()（getGarbageLabelsOnDate 経由）で判定する。
   // 第n曜・隔週（起点日あり）・n日ごと・日付の一覧・開始日(from)もここで正しく反映される。
+  // 追加の品目（extras）も parsed があるものは同じ規則で出す（5つの枠の後ろに並ぶ）。
   // 起点日の無い隔週と unknown はここには出さない（areaPage 側に案内の1行を出す）。
   const today = jstToday();
   const tomorrow = addDaysYMD(today, 1);
-  const todayItems = getGarbageKeysOnDate(schedule, today).map((k) => garbageLabel(schedule, k));
-  const tomorrowItems = getGarbageKeysOnDate(schedule, tomorrow).map((k) => garbageLabel(schedule, k));
+  const todayItems = getGarbageLabelsOnDate(schedule, today);
+  const tomorrowItems = getGarbageLabelsOnDate(schedule, tomorrow);
   const todayName = DAY_NAMES[dayOfWeekYMD(today)];
   const tomorrowName = DAY_NAMES[dayOfWeekYMD(tomorrow)];
 
@@ -72,8 +72,8 @@ export default function TodayTomorrow({ schedule }: Props) {
         <h2>📅 今日（{todayName}）のごみ</h2>
         <div className="today-items">
           {todayItems.length > 0 ? (
-            todayItems.map((item) => (
-              <span key={item} className="today-badge">✅ {item}</span>
+            todayItems.map((item, i) => (
+              <span key={`${i}-${item}`} className="today-badge">✅ {item}</span>
             ))
           ) : (
             <span className="today-none">収集なし</span>
@@ -84,8 +84,8 @@ export default function TodayTomorrow({ schedule }: Props) {
         <h2>📅 明日（{tomorrowName}）のごみ</h2>
         <div className="today-items">
           {tomorrowItems.length > 0 ? (
-            tomorrowItems.map((item) => (
-              <span key={item} className="today-badge" style={{ background: "#fffbeb", color: "#92400e" }}>
+            tomorrowItems.map((item, i) => (
+              <span key={`${i}-${item}`} className="today-badge" style={{ background: "#fffbeb", color: "#92400e" }}>
                 ⚠️ {item}
               </span>
             ))

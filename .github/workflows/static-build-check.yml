@@ -40,11 +40,11 @@ jobs:
           set -e
           OUT_DIR="out"
 
-          echo "=== 1. index.html の件数（5,900〜6,100件） ==="
+          echo "=== 1. index.html の件数（5,900〜16,000件。下限は既存ページの消失検知、上限は自治体の追加を見込んだ値） ==="
           HTML_COUNT=$(find "$OUT_DIR" -name "index.html" | wc -l)
           echo "index.html count: $HTML_COUNT"
-          if [ "$HTML_COUNT" -lt 5900 ] || [ "$HTML_COUNT" -gt 6100 ]; then
-            echo "::error::index.html件数が想定範囲外です: $HTML_COUNT (期待値: 5900-6100)"
+          if [ "$HTML_COUNT" -lt 5900 ] || [ "$HTML_COUNT" -gt 16000 ]; then
+            echo "::error::index.html件数が想定範囲外です: $HTML_COUNT (期待値: 5900-16000)"
             exit 1
           fi
 

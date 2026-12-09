@@ -31,6 +31,13 @@ export type ParsedSchedule = { from?: string } & (
   | { type: "unknown"; raw: string }                      // パース失敗（判定しない）
 );
 
+/** 追加の品目（AreaSchedule.extras の1件） */
+export type ExtraSchedule = {
+  label: string;
+  value: string;
+  parsed?: ParsedSchedule;
+};
+
 export type AreaSchedule = {
   area: string;
   slug: string;
@@ -48,6 +55,15 @@ export type AreaSchedule = {
   plastic_parsed?: ParsedSchedule;
   pet_parsed?: ParsedSchedule;
   oversized_parsed?: ParsedSchedule;
+  /**
+   * 5つの枠（燃やす・燃やさない・資源・プラ・ペット）に入らない品目（2026-12 追加。例: 札幌市の雑がみ、斑鳩町の枝葉・草類）。
+   * parsed があるものは5つの枠と同じ規則（isCollectionDay）で今日/明日・カレンダー・ics に出す。
+   * parsed が無いもの（「地域のコミュニティ回収（曜日は地域ごと）」等）はエリアページの表にだけ出す。
+   * title・description・JSON-LD には入れない。
+   */
+  extras?: ExtraSchedule[];
+  /** エリアの範囲の原文（町名・番地・自治会の一覧など。エリア名に収まらない長い表記。2026-12 追加） */
+  area_detail?: string;
   /** 収集ルールの補足注記（「ごみ出しの基本」の定型文を上書きする自治体固有の一文。例: 船橋市の昼間/夜間収集） */
   collection_note?: string;
   /** 区独自の表示名（デフォルトラベルを上書きする） */
@@ -127,6 +143,11 @@ const wardSlugIndex = wardSlugIndexRaw as unknown as Record<string, WardSlugEntr
 /** ward_slug → 所属県スラッグ（存在しない slug は null） */
 export function prefOfWardSlug(wardSlug: string): string | null {
   return wardSlugIndex[wardSlug]?.pref ?? null;
+}
+
+/** 区市データが1つ以上ある県スラッグの集合（収録0の県を表示から外すのに使う） */
+export function prefsWithData(): Set<string> {
+  return new Set(Object.values(wardSlugIndex).map((e) => e.pref));
 }
 
 /** 区市名 → { slug, 県スラッグ }（存在しない名前は null） */

@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useSyncExternalStore } from "react";
 import type { AreaSchedule, ParsedSchedule } from "@/lib/data";
-import { formatISODate, isCollectionDay, jstToday, parseISODate } from "@/lib/garbageSchedule";
+import { formatISODate, getDatedExtras, isCollectionDay, jstToday, parseISODate } from "@/lib/garbageSchedule";
 
 type Props = {
   wardName: string;
@@ -34,6 +34,21 @@ function getGarbageTypes(schedule: AreaSchedule) {
     const short = customLabel.length <= 4 ? customLabel : customLabel.slice(0, 4);
     return { ...def, label: customLabel, short };
   });
+}
+
+/** 追加の品目（extras）の色。5つの枠と重ならない色を順に使う */
+const EXTRA_COLORS = ["#0ea5e9", "#14b8a6", "#ec4899", "#84cc16", "#64748b"];
+
+/** 追加の品目のうちカレンダーに出せるもの（parsed あり）。5つの枠と同じ形にそろえる */
+function getExtraTypes(schedule: AreaSchedule) {
+  return getDatedExtras(schedule).map((e, i) => ({
+    key: `extra-${i}`,
+    label: e.label,
+    short: e.label.length <= 4 ? e.label : e.label.slice(0, 4),
+    color: "#fff",
+    bg: EXTRA_COLORS[i % EXTRA_COLORS.length],
+    parsed: e.parsed,
+  }));
 }
 
 /** バッジ表示用: 括弧内を除去して・で分割 */
@@ -85,6 +100,13 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn 
       for (const d of dates) {
         if (!map[d]) map[d] = [];
         map[d].push({ label: _label, color, bg });
+      }
+    }
+    // 追加の品目（extras）。5つの枠の後ろに同じ規則（isCollectionDay）で載せる
+    for (const { label, color, bg, parsed } of getExtraTypes(schedule)) {
+      for (const d of getCollectionDates(parsed, year, month)) {
+        if (!map[d]) map[d] = [];
+        map[d].push({ label, color, bg });
       }
     }
     return map;
@@ -155,6 +177,12 @@ export default function GarbageCalendar({ wardName, areaName, schedule, builtOn 
       <div className="cal-legend">
         {getGarbageTypes(schedule).filter(({ key }) => schedule[key as keyof AreaSchedule]).map(({ label, short, bg }) => (
           <span key={label} className="cal-legend-item">
+            <span className="cal-legend-badge" style={{ background: bg, color: "#fff" }}>{short}</span>
+            <span style={{ fontSize: ".8rem", color: "var(--gray-600)" }}>{label}</span>
+          </span>
+        ))}
+        {getExtraTypes(schedule).map(({ key, label, short, bg }) => (
+          <span key={key} className="cal-legend-item">
             <span className="cal-legend-badge" style={{ background: bg, color: "#fff" }}>{short}</span>
             <span style={{ fontSize: ".8rem", color: "var(--gray-600)" }}>{label}</span>
           </span>

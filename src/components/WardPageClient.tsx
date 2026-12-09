@@ -50,6 +50,22 @@ export default function WardPageClient({ pref, wardName, wardInfo, wardSlug }: P
         </div>
       )}
 
+      {/* 粗大ごみの案内先が無い区市（oversized_url も oversized_detail も無い）: 公式サイトでの確認に倒す */}
+      {!wardInfo.oversized_detail && !wardInfo.oversized_url && wardInfo.info_url && (
+        <div className="oversized-notice">
+          <span className="oversized-notice-icon" aria-hidden="true">🪑</span>
+          <div className="oversized-notice-body">
+            <p className="oversized-notice-title">粗大ごみの出し方</p>
+            <p className="oversized-notice-text">
+              {wardName}の粗大ごみは事前の申し込みが必要な場合が多く、収集日カレンダーには表示されません。申し込み先・手数料は{wardName}の公式サイトで確認してください。
+            </p>
+            <a href={wardInfo.info_url} target="_blank" rel="noopener noreferrer" className="oversized-notice-link">
+              {wardName}公式サイトで確認 →
+            </a>
+          </div>
+        </div>
+      )}
+
       <div className="search-filter">
         <span className="search-filter-icon">🔍</span>
         <input
