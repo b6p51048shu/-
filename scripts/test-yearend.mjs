@@ -200,6 +200,16 @@ check("確かめ: last_day が期間内 → 食い違い", findPauseConflicts({ 
 check("確かめ: restart が期間内 → 食い違い", findPauseConflicts({ ...base, restart: "2027-01-02" }, season).length > 0, true);
 check("確かめ: 期間外の 12/31 の臨時収集は食い違いではない（休止期間が 1/1〜）", findPauseConflicts({ ...base, pause: { from: "2027-01-01", to: "2027-01-03" }, note: "12/31(木)は一部の地域で可燃ごみだけ収集します。" }, season).length, 0);
 check("確かめ: 目で確かめていない季節は使わない", isPauseUsable("X", base, "2027-2028"), false);
+check(
+  "確かめ: 期間の外へ移した収集（1/1(金)分の振替）は食い違いではない",
+  findPauseConflicts({ ...base, lines: ["12/29(火): 大船は容器包装プラスチックだけ収集（1/1(金)分の振替）", "資源: 第1金曜日の地区（1/1(金)分）は12/29(火)に収集"] }, season).length,
+  0,
+);
+check("確かめ: 振替と並んでいても、期間内に収集する文は食い違い", findPauseConflicts({ ...base, lines: ["1/2(土)は燃やすごみだけ収集（1/1(金)分の振替）"] }, season).length > 0, true);
+// PAUSE_EXCLUDED には年末年始データにまだ無い slug を載せてよい（載っていても落ちない・使われない）
+for (const slug of Object.keys(PAUSE_EXCLUDED)) {
+  check(`確かめ: PAUSE_EXCLUDED の ${slug} は使わない（データの有無によらない）`, isPauseUsable(slug, base, season), false);
+}
 
 // ── 10. 実データ: pause のある区市の一覧 ──
 const nenmatsu = JSON.parse(readFileSync(join(ROOT, "public", "data", "nenmatsu", "2026.json"), "utf-8"));
@@ -215,6 +225,27 @@ for (const [slug, w] of withPause) {
 }
 console.log(`pause のある区市 ${withPause.length} のうち、休止期間による非表示の対象 ${usable}、外した区市 ${notUsable.length}`);
 for (const line of notUsable) console.log(`  外した: ${line}`);
+
+// ── 11. 公開前の区市（引数で wards_fragment.json を渡したときだけ）──
+// 例: node scripts/test-yearend.mjs "../nenmatsu_2026/expansion/wards_fragment.json"
+const fragmentPath = process.argv[2];
+if (fragmentPath) {
+  const fragment = JSON.parse(readFileSync(fragmentPath, "utf-8"));
+  const fw = fragment.wards ?? fragment;
+  const entries = Object.entries(fw);
+  console.log(`
+公開前の区市（${fragmentPath}）: ${entries.length} 区市、pause あり ${entries.filter(([, w]) => w.pause).length}`);
+  let fUsable = 0;
+  for (const [slug, w] of entries) {
+    const conflicts = findPauseConflicts(w, nenmatsu.season);
+    const ok = isPauseUsable(slug, w, nenmatsu.season);
+    if (ok) fUsable++;
+    if (!w.pause) continue;
+    const why = PAUSE_EXCLUDED[slug] ? `外した（PAUSE_EXCLUDED）: ${PAUSE_EXCLUDED[slug]}` : conflicts.length ? `外した（機械の確かめ）: ${conflicts.map((c) => c.reason).join(" / ")}` : "使う";
+    console.log(`  ${slug} ${w.pause.from}〜${w.pause.to}: ${why}`);
+  }
+  console.log(`  → 休止期間による非表示の対象 ${fUsable}`);
+}
 
 // 実データの例: 港区の最初のエリアで 12/31 と 1/4
 const minato = JSON.parse(readFileSync(join(ROOT, "public", "data", "wards", "Minato.json"), "utf-8"));

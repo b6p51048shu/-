@@ -16,11 +16,20 @@ import type { NenmatsuWard } from "./nenmatsu";
 export const REVIEWED_SEASON = "2026-2027";
 
 /**
- * 休止期間による非表示の対象から外す区市（slug → 理由）。
- * 2026-12-09 の確認: pause のある57区市の quote・note・lines を読み、期間内の日に「収集する」と読める記載は
- * 見つからなかったため、いまは空。外すときはここに足す（例: "Xxx": "12/31 は燃やすごみのみ収集と書かれている"）。
+ * 休止期間による非表示の対象から外す区市（slug → 理由）。外した区市は帯だけを出す。
+ * slug は年末年始データにまだ無くてもよい（公開前の区市を先に載せておける。載っていない slug は使われないだけ）。
+ *
+ * 2026-12-09 の確認（目で読んだ範囲）:
+ * - public/data/nenmatsu/2026.json の pause のある57区市: quote・note・lines を読み、期間内の日に「収集する」と
+ *   読める記載は無かった（外す区市なし）。
+ * - 公開前の区市（gomicale/nenmatsu_2026/expansion/wards_fragment.json、58区市のうち pause のある37区市）:
+ *   下の1つを外した。残りの36区市（大阪市24区・京都市5区・札幌市東区・吹田・斑鳩・市川・草加・志木・鎌倉）は、
+ *   期間内の収集の記載が無い、または期間の外へ移した収集（「1/1(金)分の振替」など）だけだった。
  */
-export const PAUSE_EXCLUDED: Record<string, string> = {};
+export const PAUSE_EXCLUDED: Record<string, string> = {
+  Warabi:
+    "根拠が広報の画像の一文（「休業期間＝31日～1月3日」）だけで、品目・地区ごとの表が無い。昨季は一部の地区で年末の特別収集があり、今季の告知は 12/9 時点で見当たらない（出るかもしれない）。告知と表を確かめるまで帯だけにする",
+};
 
 const ZEN = "０１２３４５６７８９／";
 const HAN = "0123456789/";
@@ -42,6 +51,7 @@ export type PauseConflict = { text: string; reason: string };
  * - 文中の日付（12月31日・12/31 など。全角も読む）が期間内で、直後が「まで」（期間の終わりの日を除く）・
  *   「から／より」（期間の始まりの日を除く）
  * - 期間内の日付と同じ文に「収集します」「のみ収集」などがあり、「休」「ありません」などが無い
+ * ただし、期間内の日付の直後が「分」（「1/1(金)分の振替」）のものは、期間の外へ移した収集のもとの日なので数えない。
  * 目での確認の代わりではない（目で確かめた結果は PAUSE_EXCLUDED に書く）。
  */
 export function findPauseConflicts(w: NenmatsuWard, season: string): PauseConflict[] {
@@ -71,6 +81,8 @@ export function findPauseConflicts(w: NenmatsuWard, season: string): PauseConfli
           .slice((m.index ?? 0) + m[0].length)
           .replace(/^\s*[（(][^）)]*[）)]\s*/, "")
           .trimStart();
+        // 「1/1(金)分の振替」「（1/1(金)分）は12/29に」は、期間の外へ移した収集のもとの日（期間内に収集するという意味ではない）
+        if (/^分/.test(after)) continue;
         if (/^まで/.test(after) && iso !== pause.to) {
           out.push({ text: raw, reason: `${month}/${day} までと書かれている（休止期間の中）` });
         }
