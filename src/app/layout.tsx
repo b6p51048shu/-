@@ -12,8 +12,10 @@ const notoSansJP = Noto_Sans_JP({
 });
 
 // 収録している県から作る文（2026-12-09。東京だけだった頃の「東京都（23区・多摩地区52自治体）の」等を置き換え）。
-// 県・自治体の数はデータ（ward-slug-index.json）から作る。title（初期の title・og:title・twitter:title）は変えていない
-// （初期の title はトップページと404で使われる。変えるかどうかは持ち主の判断）。
+// 県・自治体の数はデータ（ward-slug-index.json）から作る。
+// 2026-12-10、持ち主の決定で初期の title・og:title・og:image:alt も地名なしの文に変えた（初期の title はトップページと404で使われる）。
+// twitter には title・description を書かない。Next.js がそのページの openGraph の title・description で補うので、
+// 全ページで twitter:title = og:title、twitter:description = og:description になる。card と images はここで全ページに固定。
 const COVERED_PREFS = coveredPrefSlugs(prefsWithData());
 const COVERED_NAMES = prefShortNameList(COVERED_PREFS);
 const SITE_DESCRIPTION = `${COVERED_NAMES}（${prefGroupLabel(COVERED_PREFS)}・${municipalityCount()}自治体）のごみ収集日を地域別に検索。燃やすごみ・資源ごみ・プラスチックの収集曜日を今すぐ確認。GPS対応・無料。`;
@@ -21,31 +23,29 @@ const SITE_SHORT_DESCRIPTION = `${COVERED_NAMES}のごみ収集日を地域別�
 
 export const metadata: Metadata = {
   title: {
-    default: "東京都のごみ収集日カレンダー｜地域からすぐ検索 - ゴミの日.com",
+    default: "ごみ収集日カレンダー｜地域からすぐ検索 - ゴミの日.com",
     template: "%s | ゴミの日.com",
   },
   description: SITE_DESCRIPTION,
-  keywords: ["ごみ収集日", "東京都", "東京23区", "多摩地区", "燃やすごみ", "資源ごみ", "ごみの日", "収集カレンダー"],
+  keywords: ["ごみ収集日", "燃やすごみ", "資源ごみ", "ごみの日", "収集カレンダー"],
   authors: [{ name: "ゴミの日.com運営事務局" }],
   openGraph: {
     type: "website",
     locale: "ja_JP",
     siteName: "ゴミの日.com",
-    title: "東京都のごみ収集日カレンダー | ゴミの日.com",
+    title: "ごみ収集日カレンダー | ゴミの日.com",
     description: SITE_SHORT_DESCRIPTION,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "ゴミの日.com - 東京都のごみ収集日カレンダー",
+        alt: "ゴミの日.com - ごみ収集日カレンダー",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "東京都のごみ収集日カレンダー | ゴミの日.com",
-    description: SITE_SHORT_DESCRIPTION,
     images: ["/og-image.png"],
   },
   alternates: {
